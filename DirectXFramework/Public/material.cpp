@@ -58,7 +58,10 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 	switch (state)
 	{
 	case MaterialState::NONE:	//–³‚µ
+		//‰Šú‰»
+		force = 0.0f;
 		break;
+
 	case MaterialState::HOLD:	//•ÛŽó‘Ô
 		model->setPosition(&holdPos);
 		break;
@@ -78,12 +81,12 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 		break;
 	}
 
-	//—Ž‰ºˆ—
-	velocity += gravity * deltaTime;
-
-	//’Êíó‘Ô‚Æ“Š±ó‘Ô‚Ì‚ÝŽÀs
-	if (state == MaterialState::NONE)
+	//’Êíó‘Ô‚Æ“Š±ó‘Ô‚Ì‚Ý—Ž‰ºˆ—‚ðs‚¤
+	if (state == MaterialState::NONE
+		|| state == MaterialState::THROW)
 	{
+		//—Ž‰ºˆ—
+		velocity += gravity * deltaTime;
 		model->addPositionY(XMVectorGetY(velocity) * deltaTime);
 	}
 

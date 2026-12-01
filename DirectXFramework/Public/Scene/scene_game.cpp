@@ -310,48 +310,44 @@ void SceneMainGame::execute()
 			crosshairUI->UpdateCrosshairUI(true);
 
 			targetMat = materials[i];	//衝突対象の資材
+
+			//投擲状態であれば処理しない
+			if (targetMat->GetState() != MaterialState::THROW)
+			{
+				if (!vnMouse::onR())
+				{
+					//何もしていない状態
+					targetMat->SetMaterialState(MaterialState::NONE);
+				}
+				else if (vnMouse::onL())
+				{
+					//投擲力チャージ状態
+					targetMat->SetMaterialState(MaterialState::CHARGE);
+				}
+				else if (targetMat->GetState() == MaterialState::CHARGE && vnMouse::relL())
+				{
+					//投擲状態
+					targetMat->BeginThrow(lineDir);
+				}
+				else if (vnKeyboard::on(DIK_R))
+				{
+					//回転状態
+					targetMat->SetMaterialState(MaterialState::ROTATE);
+				}
+				else
+				{
+					//右クリック押下中は保持状態
+					targetMat->SetMaterialState(MaterialState::HOLD);
+				}
+			}
 		}
 		materials[i]->Execute(TimeManager::GetDeltaTime(), holdPos);
-	}
 
-	//対象の資材があるか確認
-	if (targetMat != nullptr)
-	{
 		if (vnKeyboard::trg(DIK_E))
 		{
 			//Eキー押下でインベントリに資材追加
 			isAddMaterial = player->AddMaterial(targetMat);
 			if (isAddMaterial) DeleteMaterialData(targetMat);
-		}
-
-		//投擲状態であれば処理しない
-		if (targetMat->GetState() != MaterialState::THROW)
-		{
-			if (!vnMouse::onR())
-			{
-				//何もしていない状態
-				targetMat->SetMaterialState(MaterialState::NONE);
-			}
-			else if (vnMouse::onL())
-			{
-				//投擲力チャージ状態
-				targetMat->SetMaterialState(MaterialState::CHARGE);
-			}
-			else if (targetMat->GetState() == MaterialState::CHARGE && vnMouse::relL())
-			{
-				//投擲状態
-				targetMat->BeginThrow(lineDir);
-			}
-			else if (vnKeyboard::on(DIK_R))
-			{
-				//回転状態
-				targetMat->SetMaterialState(MaterialState::ROTATE);
-			}
-			else
-			{
-				//右クリック押下中は保持状態
-				targetMat->SetMaterialState(MaterialState::HOLD);
-			}
 		}
 	}
 
