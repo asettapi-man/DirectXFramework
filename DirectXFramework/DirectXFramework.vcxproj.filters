@@ -83,7 +83,7 @@
     <ClCompile Include="framework\directX\XInput.cpp">
       <Filter>Framework\DirectX</Filter>
     </ClCompile>
-    <ClCompile Include="public\Collider\AABBCollider.cpp">
+    <ClCompile Include="public\Collider\AABB.cpp">
       <Filter>Public\Collider</Filter>
     </ClCompile>
     <ClCompile Include="public\object\cube.cpp">
@@ -179,6 +179,9 @@
     <ClCompile Include="Public\Collider\collide.cpp">
       <Filter>Public\Collider</Filter>
     </ClCompile>
+    <ClCompile Include="public\Collider\OBB.cpp">
+      <Filter>Public\Collider</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework\camera.h">
@@ -232,7 +235,7 @@
     <ClInclude Include="framework\directX\XInput.h">
       <Filter>Framework\DirectX</Filter>
     </ClInclude>
-    <ClInclude Include="public\Collider\AABBCollider.h">
+    <ClInclude Include="public\Collider\AABB.h">
       <Filter>Public\Collider</Filter>
     </ClInclude>
     <ClInclude Include="public\object\cube.h">
@@ -335,6 +338,9 @@
       <Filter>Public\UI</Filter>
     </ClInclude>
     <ClInclude Include="Public\Collider\collide.h">
+      <Filter>Public\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="public\Collider\OBB.h">
       <Filter>Public\Collider</Filter>
     </ClInclude>
   </ItemGroup>

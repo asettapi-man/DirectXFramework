@@ -7,7 +7,6 @@
 
 #include "../../framework.h"
 #include "../../Framework/environment.h"
-#include <algorithm>
 #include "player.h"
 
 /// <summary>
@@ -213,10 +212,10 @@ bool Player::AddMaterial(Material* material)
 /// </summary>
 /// <param name="c">Õ“Ë‘Šè</param>
 /// <returns>Õ“Ë‚µ‚Ä‚¢‚ê‚Îtrue‚ğ•Ô‚·</returns>
-bool Player::CheckPlayerCollision(AABBCollider& c)
+bool Player::CheckPlayerCollision(AABB& c)
 {
 	//ƒvƒŒƒCƒ„[‚ÌAABBCollideræ“¾
-	AABBCollider& pc = aabbCollider;
+	AABB& pc = aabbCollider;
 
 	//BoundingBox‚Ìæ“¾
 	BoundingBox& m1BoundingBox = pc.GetBoundingBox();

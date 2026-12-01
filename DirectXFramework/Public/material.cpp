@@ -7,7 +7,6 @@
 
 #include "../framework.h"
 #include "../Framework/environment.h"
-#include <random>
 #include "material.h"
 
 /// <summary>
@@ -104,7 +103,7 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 		model->getPositionZ()
 	);
 
-	collider.SetBoundingBoxCenter(materialPos);
+	//collider.SetBoundingBoxCenter(materialPos);
 }
 
 /// <summary>
@@ -157,8 +156,8 @@ void Material::CreateModel(MaterialType type)
 		model->getPositionZ()
 	);
 
-	collider.SetBoundingBoxCenter(materialPos);
-	collider.SetBoundingBoxExtents(colliderExtents);
+	//collider.SetBoundingBoxCenter(materialPos);
+	//collider.SetBoundingBoxExtents(colliderExtents);
 }
 
 /// <summary>

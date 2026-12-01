@@ -2,6 +2,7 @@
 
 #include <vector>
 #include "model.h"
+#include "Collider/OBB.h"
 
 /// <summary>
 /// 資材の状態
@@ -43,7 +44,8 @@ private:
 	static constexpr float OFFSET = 0.15f;			//調整用
 
 	vnModel* model;			//モデル情報
-	AABBCollider collider;	//AABBコライダー
+	OBB collider;		//OBB
+	//AABB collider;	//AABB
 	ItemData itemData;		//資材情報
 	MaterialState state;	//状態
 
@@ -68,13 +70,14 @@ public:
 	void Execute(double deltaTime, const XMVECTOR holdPos);		//継続処理
 	void Render();												//AABBコライダー描画
 
-	inline vnModel* GetModel() const { return model; }				//モデル情報取得
-	inline AABBCollider& GetAABBCollider()  { return collider; }	//AABBコライダー取得
-	inline ItemData& GetItemData() { return itemData; }				//資材情報取得
-	inline MaterialState& GetState() { return state; }				//資材状態取得
-	inline float GetForce() const { return force; }					//投擲力取得
-	inline bool GetIsHold() const { return isHold; }				//保持フラグ取得
-	inline bool GetIsThrow() const { return isThrow; }				//投擲フラグ取得
+	inline vnModel* GetModel() const { return model; }		//モデル情報取得
+	inline OBB& GetOBB() { return collider; }				//OBB取得
+	//inline AABB& GetAABBCollider()  { return collider; }	//AABB取得
+	inline ItemData& GetItemData() { return itemData; }		//資材情報取得
+	inline MaterialState& GetState() { return state; }		//資材状態取得
+	inline float GetForce() const { return force; }			//投擲力取得
+	inline bool GetIsHold() const { return isHold; }		//保持フラグ取得
+	inline bool GetIsThrow() const { return isThrow; }		//投擲フラグ取得
 
 	inline void SetMaterialState(MaterialState state) { this->state = state; }	//資材状態設定
 	inline void SetIsHold(bool flag) { isHold = flag; }							//保持フラグ設定

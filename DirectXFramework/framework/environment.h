@@ -45,6 +45,7 @@
 #include <time.h>
 #include <random>
 #include <vector>
+#include <algorithm>
 
 //DirectXƒwƒbƒ_[
 #include <d2d1_3.h>

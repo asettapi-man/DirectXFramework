@@ -1,15 +1,15 @@
 #pragma once
 
-class AABBCollider
+class AABB
 {
 private:
-	BoundingBox boundingBox;	//AABBの当たり判定
-	DWORD debugLineColor;	//デバッグ用の線の色
+	static constexpr DWORD DEBUGLINECOLOR = 0xff00ff00;	//デバッグ用の線の色
 
+	BoundingBox boundingBox;	//AABBの当たり判定
 	bool isEnable;	//当たり判定有効フラグ
 
 public:
-	AABBCollider();	//コンストラクタ
+	AABB();	//コンストラクタ
 
 	//初期化
 	void Initialize(const XMFLOAT3& center, const XMFLOAT3& extents);
@@ -23,7 +23,7 @@ public:
 	void SetBoundingBoxCenter(float x, float y, float z);
 	void SetBoundingBoxExtents(const XMFLOAT3& extents);
 	void SetBoundingBoxExtents(float x, float y, float z);
-	bool Intersects(const AABBCollider& other) const;	//AABB同士の当たり判定
+	bool Intersects(const AABB& other) const;	//AABB同士の当たり判定
 
 	//有効・無効フラグの取得
 	inline bool GetEnable() { return isEnable; }

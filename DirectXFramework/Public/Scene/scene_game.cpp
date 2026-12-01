@@ -41,11 +41,6 @@ bool SceneMainGame::initialize()
 		Material* material = new Material(MaterialType::WOOD);
 		materials.push_back(material);
 		materials[i]->GetModel()->setPosition(0.0f, 10.0f, 10.0f * (i + 1));
-		materials[i]->GetAABBCollider().SetBoundingBoxCenter(
-			materials[i]->GetModel()->getPositionX(),
-			materials[i]->GetModel()->getPositionY(),
-			materials[i]->GetModel()->getPositionZ()
-		);
 
 		materials[i]->Initialize();
 	}
@@ -301,7 +296,7 @@ void SceneMainGame::execute()
 	for (std::size_t i = 0; i < materials.size(); i++)
 	{
 		//資材クラスが所持しているAABBColliderとの距離を確認
-		if (materials[i]->GetAABBCollider().GetBoundingBox().Intersects(
+		if (materials[i]->GetOBB().GetWorldOBB().Intersects(
 			linePos,
 			lineDir,
 			hitDistance)
@@ -548,11 +543,6 @@ void SceneMainGame::CreateMaterial()
 	Material* material = new Material(MaterialType::WOOD);
 	XMVECTOR holdPos = linePos + lineDir * holdRange;
 	material->GetModel()->setPosition(&holdPos);
-	material->GetAABBCollider().SetBoundingBoxCenter(
-		material->GetModel()->getPositionX(),
-		material->GetModel()->getPositionY(),
-		material->GetModel()->getPositionZ()
-	);
 
 	material->Initialize();
 
