@@ -2,7 +2,7 @@
 //	"material.cpp"												//
 //	資材クラス													//
 //  フィールド上での挙動やアイテムの情報を担当					//
-//									           最終修正日 11/20	//
+//									           最終修正日 12/2	//
 //--------------------------------------------------------------//
 
 #include "../framework.h"
@@ -21,6 +21,8 @@ Material::Material(MaterialType type)
 
 	CreateModel(type);	//資材モデル生成
 	itemData = CreateItemData(type);	//採取時にランダムな資材を生成
+
+	obb.SetOBBExtents(colliderExtents);
 }
 
 /// <summary>
@@ -99,11 +101,11 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 
 	materialPos = XMFLOAT3(
 		model->getPositionX(),
-		model->getPositionY() + OFFSET,	//BoundingBoxの位置調整
+		model->getPositionY(),
 		model->getPositionZ()
 	);
 
-	//collider.SetBoundingBoxCenter(materialPos);
+	obb.SetOBBCenter(materialPos);
 }
 
 /// <summary>
@@ -112,7 +114,7 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 void Material::Render()
 {
 #ifdef _DEBUG
-	collider.DebugLineRenderer();	//コライダーの枠組み表示
+	obb.DebugLineRenderer();	//コライダーの枠組み表示
 #endif
 }
 
@@ -189,6 +191,15 @@ void Material::RotateMaterial(double deltaTime)
 
 	model->addRotationX(phi);
 	model->addRotationY(theta);
+
+	//回転マトリクス
+	XMMATRIX rotateMat = XMMatrixRotationRollPitchYaw(model->getRotationX(), model->getRotationY(), 0.0f);
+
+	//回転マトリクスをクォータニオンに変換
+	XMVECTOR quaternion = XMQuaternionRotationMatrix(rotateMat);
+
+	//OBBの回転情報に反映
+	obb.SetOBBOrientation(quaternion);
 }
 
 /// <summary>

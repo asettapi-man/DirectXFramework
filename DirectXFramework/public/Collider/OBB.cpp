@@ -1,8 +1,8 @@
 //--------------------------------------------------------------//
-//	"AABBCollider.cpp"											//
-//	AABBの当たり判定クラス										//
+//	"OBB.cpp"													//
+//	OBBの当たり判定クラス										//
 //																//
-//									           最終修正日 11/19	//
+//									           最終修正日 12/2	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
@@ -13,7 +13,7 @@
 OBB::OBB()
 {
 	localOBB.Center = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	localOBB.Extents = XMFLOAT3(0.5f, 0.5f, 0.5f);
+	localOBB.Extents = XMFLOAT3(0.0f, 0.0f, 0.0f);
 	localOBB.Orientation = XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f);
 	isEnable = true;
 }

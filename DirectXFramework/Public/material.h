@@ -41,11 +41,9 @@ private:
 	static constexpr int MAXDROPCOUNT = 4;			//最大ドロップ数
 	static constexpr float MINWEIGHT = 5.0f;		//最小重量
 	static constexpr float MAXWEIGHT = 10.0f;		//最大重量
-	static constexpr float OFFSET = 0.15f;			//調整用
 
 	vnModel* model;			//モデル情報
-	OBB collider;		//OBB
-	//AABB collider;	//AABB
+	OBB obb;				//OBB
 	ItemData itemData;		//資材情報
 	MaterialState state;	//状態
 
@@ -71,8 +69,7 @@ public:
 	void Render();												//AABBコライダー描画
 
 	inline vnModel* GetModel() const { return model; }		//モデル情報取得
-	inline OBB& GetOBB() { return collider; }				//OBB取得
-	//inline AABB& GetAABBCollider()  { return collider; }	//AABB取得
+	inline OBB& GetOBB() { return obb; }				//OBB取得
 	inline ItemData& GetItemData() { return itemData; }		//資材情報取得
 	inline MaterialState& GetState() { return state; }		//資材状態取得
 	inline float GetForce() const { return force; }			//投擲力取得

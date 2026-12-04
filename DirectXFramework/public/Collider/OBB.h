@@ -21,10 +21,12 @@ public:
 	inline BoundingOrientedBox& GetWorldOBB() { return worldOBB; }	//変換用OBBの取得
 	inline bool GetEnable() { return isEnable; }					//当たり判定有効フラグの取得
 
-	inline void SetEnable(bool enable) { isEnable = enable; }	//当たり判定有効フラグの設定
+	inline void SetOBBCenter(const XMFLOAT3& center) { worldOBB.Center = center; }									//OBBのCenter設定
+	inline void SetOBBExtents(const XMFLOAT3& extents) { worldOBB.Extents = extents; }								//OBBのExtents設定
+	inline void SetOBBOrientation(const XMVECTOR& quaternion) { XMStoreFloat4(&worldOBB.Orientation, quaternion); }	//OBBのOrientation設定
+	inline void SetEnable(bool enable) { isEnable = enable; }														//当たり判定有効フラグの設定
 
 	//==デバッグ用==
 	//当たり判定の線表示
 	void DebugLineRenderer();
-
 };
