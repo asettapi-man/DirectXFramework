@@ -158,6 +158,7 @@
     <ClCompile Include="public\scene\scene_boot.cpp" />
     <ClCompile Include="public\scene\scene_collision_test.cpp" />
     <ClCompile Include="public\scene\scene_cube_test.cpp" />
+    <ClCompile Include="Public\Scene\scene_effect_test.cpp" />
     <ClCompile Include="public\scene\scene_field_test.cpp" />
     <ClCompile Include="public\scene\scene_font_test.cpp" />
     <ClCompile Include="Public\Scene\scene_game.cpp" />
@@ -175,6 +176,7 @@
     <ClCompile Include="Public\time_manager.cpp" />
     <ClCompile Include="Public\UI\crosshair_ui.cpp" />
     <ClCompile Include="Public\UI\inventory_ui.cpp" />
+    <ClCompile Include="Public\effect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirectXFramework.h" />
@@ -211,6 +213,7 @@
     <ClInclude Include="public\scene\scene_boot.h" />
     <ClInclude Include="public\scene\scene_collision_test.h" />
     <ClInclude Include="public\scene\scene_cube_test.h" />
+    <ClInclude Include="Public\Scene\scene_effect_test.h" />
     <ClInclude Include="public\scene\scene_field_test.h" />
     <ClInclude Include="public\scene\scene_font_test.h" />
     <ClInclude Include="Public\Scene\scene_game.h" />
@@ -228,6 +231,7 @@
     <ClInclude Include="Public\time_manager.h" />
     <ClInclude Include="Public\UI\crosshair_ui.h" />
     <ClInclude Include="Public\UI\inventory_ui.h" />
+    <ClInclude Include="Public\effect.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>

@@ -32,6 +32,7 @@ WCHAR SceneName[(int)eSceneTable::SceneMax][32] =
 	L"Joystick Test",
 	L"SE Test",
 	L"Font Test",
+	L"Effect Test",
 	L"Novel Game",
 	L"Assingment",
 };
@@ -69,6 +70,7 @@ void switchScene()
 	case JoystickTest:			pScene = new SceneJoystickTest();			break;
 	case SeTest:				pScene = new SceneSeTest();					break;
 	case FontTest:				pScene = new SceneFontTest();				break;
+	case EffectTest:			pScene = new SceneEffectTest();				break;
 	case NovelGame:				pScene = new SceneNovelGame();				break;
 	case Assingment:			pScene = new SceneAssingment();				break;
 	}

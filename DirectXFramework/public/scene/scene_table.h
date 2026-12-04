@@ -23,6 +23,7 @@ enum eSceneTable
 	JoystickTest,
 	SeTest,
 	FontTest,
+	EffectTest,
 	NovelGame,
 	Assingment,
 	SceneMax,
@@ -44,6 +45,7 @@ enum eSceneTable
 #include "scene_joystick_test.h"
 #include "scene_se_test.h"
 #include "scene_font_test.h"
+#include "scene_effect_test.h"
 #include "scene_novel_game.h"
 #include "scene_assingment_game.h"
 
