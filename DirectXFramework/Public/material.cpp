@@ -23,6 +23,8 @@ Material::Material(MaterialType type)
 	itemData = CreateItemData(type);	//採取時にランダムな資材を生成
 
 	obb.SetOBBExtents(colliderExtents);
+
+	isConnect = false;	//接続可能フラグ
 }
 
 /// <summary>
@@ -54,6 +56,8 @@ void Material::Initialize()
 /// <param name="holdPos">保持位置</param>
 void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 {
+	if (isConnect == true) return;
+
 	XMFLOAT3 materialPos;
 
 	switch (state)

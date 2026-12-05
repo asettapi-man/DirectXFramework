@@ -3,6 +3,7 @@
 #include <vector>
 #include "model.h"
 #include "Collider/OBB.h"
+#include "connectable_object.h"
 
 /// <summary>
 /// 資材の状態
@@ -34,7 +35,7 @@ struct ItemData
 	float weight;		// 資源の重さ
 };
 
-class Material
+class Material : public ConnectableObject
 {
 private:
 	static constexpr int MINDROPCOUNT = 2;			//最小ドロップ数

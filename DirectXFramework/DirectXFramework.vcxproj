@@ -143,10 +143,12 @@
     <ClCompile Include="framework\mainframe.cpp" />
     <ClCompile Include="framework\mouse.cpp" />
     <ClCompile Include="framework\sound.cpp" />
+    <ClCompile Include="Public\anchor.cpp" />
     <ClCompile Include="public\billboard.cpp" />
     <ClCompile Include="public\Collider\AABB.cpp" />
     <ClCompile Include="Public\Collider\collide.cpp" />
     <ClCompile Include="public\Collider\OBB.cpp" />
+    <ClCompile Include="Public\connectable_object.cpp" />
     <ClCompile Include="public\inventory.cpp" />
     <ClCompile Include="Public\material.cpp" />
     <ClCompile Include="public\model.cpp" />
@@ -198,10 +200,12 @@
     <ClInclude Include="framework\modelData.h" />
     <ClInclude Include="framework\mouse.h" />
     <ClInclude Include="framework\sound.h" />
+    <ClInclude Include="Public\anchor.h" />
     <ClInclude Include="public\billboard.h" />
     <ClInclude Include="public\Collider\AABB.h" />
     <ClInclude Include="Public\Collider\collide.h" />
     <ClInclude Include="public\Collider\OBB.h" />
+    <ClInclude Include="Public\connectable_object.h" />
     <ClInclude Include="public\inventory.h" />
     <ClInclude Include="Public\material.h" />
     <ClInclude Include="public\model.h" />

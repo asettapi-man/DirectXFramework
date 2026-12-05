@@ -188,6 +188,12 @@
     <ClCompile Include="Public\Scene\scene_effect_test.cpp">
       <Filter>Public\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Public\connectable_object.cpp">
+      <Filter>Public</Filter>
+    </ClCompile>
+    <ClCompile Include="Public\anchor.cpp">
+      <Filter>Public</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework\camera.h">
@@ -354,6 +360,12 @@
     </ClInclude>
     <ClInclude Include="Public\Scene\scene_effect_test.h">
       <Filter>Public\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\connectable_object.h">
+      <Filter>Public</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\anchor.h">
+      <Filter>Public</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
