@@ -148,7 +148,6 @@
     <ClCompile Include="public\Collider\AABB.cpp" />
     <ClCompile Include="Public\Collider\collide.cpp" />
     <ClCompile Include="public\Collider\OBB.cpp" />
-    <ClCompile Include="Public\connectable_object.cpp" />
     <ClCompile Include="public\inventory.cpp" />
     <ClCompile Include="Public\material.cpp" />
     <ClCompile Include="public\model.cpp" />

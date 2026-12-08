@@ -188,9 +188,6 @@
     <ClCompile Include="Public\Scene\scene_effect_test.cpp">
       <Filter>Public\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Public\connectable_object.cpp">
-      <Filter>Public</Filter>
-    </ClCompile>
     <ClCompile Include="Public\anchor.cpp">
       <Filter>Public</Filter>
     </ClCompile>

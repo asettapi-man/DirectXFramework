@@ -359,18 +359,22 @@ void SceneMainGame::execute()
 		materials[i]->Execute(TimeManager::GetDeltaTime(), holdPos);
 	}
 
-	//アンカーとの当たり判定
-	if (targetMat != nullptr)
+	if (targetMat != nullptr && targetMat->GetState() == MaterialState::THROW)
 	{
+		//資材同士の衝突
+		for (std::size_t i = 0; i < materials.size(); i++)
+		{
+			if (targetMat->GetOBB().Intersects(materials[i]->GetOBB()))
+			{
+				if (!materials[i]->CanConnect()) continue;
+				targetMat->SetIsConnect(true);
+			}
+		}
+
+		//アンカーとの当たり判定
 		if (targetMat->GetOBB().GetBOB().Intersects(anchor->GetAABB().GetBoundingBox()))
 		{
 			targetMat->SetIsConnect(true);							//接続可能にする
-			targetMat->GetModel()->setParent(anchor->GetModel());	//親子関係にする
-			targetMat->GetModel()->setPosition(
-				targetMat->GetOBB().GetBOB().Center.x,
-				targetMat->GetOBB().GetBOB().Center.y,
-				targetMat->GetOBB().GetBOB().Center.z
-			);
 		}
 	}
 
