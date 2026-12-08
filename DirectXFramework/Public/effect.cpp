@@ -239,8 +239,23 @@ vnEmitter::vnEmitter()
 		memset(idx, 0, sizeof(WORD)* inum);
 	}
 
-	//インデックスデータの初期化
-	memset(idx, 0, sizeof(WORD) * vnPARTICLE_MAX * 6);
+	//頂点データの初期化
+	for (int i = 0; i < vnPARTICLE_MAX; i++)
+	{
+		//頂点カラーを設定
+		vtx[i * 4 + 0].r = 1.0f;	vtx[i * 4 + 0].g = 1.0f;	vtx[i * 4 + 0].b = 1.0f;	vtx[i * 4 + 0].a = 1.0f;
+		vtx[i * 4 + 1].r = 1.0f;	vtx[i * 4 + 1].g = 1.0f;	vtx[i * 4 + 1].b = 1.0f;	vtx[i * 4 + 1].a = 1.0f;
+		vtx[i * 4 + 2].r = 1.0f;	vtx[i * 4 + 2].g = 1.0f;	vtx[i * 4 + 2].b = 1.0f;	vtx[i * 4 + 2].a = 1.0f;
+		vtx[i * 4 + 3].r = 1.0f;	vtx[i * 4 + 3].g = 1.0f;	vtx[i * 4 + 3].b = 1.0f;	vtx[i * 4 + 3].a = 1.0f;
+
+		//uvを設定
+		vtx[i * 4 + 0].u = 0.0f;	vtx[i * 4 + 0].v = 0.0f;
+		vtx[i * 4 + 1].u = 1.0f;	vtx[i * 4 + 1].v = 0.0f;
+		vtx[i * 4 + 2].u = 0.0f;	vtx[i * 4 + 2].v = 1.0f;
+		vtx[i * 4 + 3].u = 0.0f;	vtx[i * 4 + 3].v = 1.0f;
+	}
+
+	IndexNum = 0;
 
 	//マテリアル関連
 	Diffuse = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
@@ -273,9 +288,9 @@ void vnEmitter::execute()
 		//放出の初期設定
 		pParticle[i].pos = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 		pParticle[i].vel = XMVectorSet(
-			(float)(rand() % 2000) / 1000.0f - 1.0f,
-			(float)(rand() % 1000) / 1000.0f,
-			(float)(rand() % 2000) / 1000.0f - 1.0f,
+			(float)(rand() % 2000) / 1000.0f - 1.0f,	//-1 ~ 1
+			(float)(rand() % 1000) / 1000.0f,			//-1 ~ 1
+			(float)(rand() % 2000) / 1000.0f - 1.0f,	//-1 ~ 1
 			0.0f);
 		pParticle[i].vel *= 0.1f;
 		pParticle[i].life = 60.0f;
@@ -309,30 +324,37 @@ void vnEmitter::setVertexPosition()
 	XMVECTOR worldPos;	//ワールド座標の取得
 	getWorldPosition(&worldPos);
 
+	int index = 0;
 	for (int i = 0; i < vnPARTICLE_MAX; i++)
 	{
 		if (pParticle[i].life <= 0.0f) continue;
 
-		XMVECTOR basePos[4];	//基本座標
-		basePos[0] = XMVectorSet(-1.0f,  1.0f, 0.0f, 0.0f) + pParticle[i].pos;
-		basePos[1] = XMVectorSet( 1.0f,  1.0f, 0.0f, 0.0f) + pParticle[i].pos;
-		basePos[2] = XMVectorSet(-1.0f, -1.0f, 0.0f, 0.0f) + pParticle[i].pos;
-		basePos[3] = XMVectorSet( 1.0f, -1.0f, 0.0f, 0.0f) + pParticle[i].pos;
+		XMVECTOR v[4];	//基本座標
+		v[0] = XMVectorSet(-1.0f,  1.0f, 0.0f, 0.0f);
+		v[1] = XMVectorSet( 1.0f,  1.0f, 0.0f, 0.0f);
+		v[2] = XMVectorSet(-1.0f, -1.0f, 0.0f, 0.0f);
+		v[3] = XMVectorSet( 1.0f, -1.0f, 0.0f, 0.0f);
 
 		//基本座標（BasePos）にビルボードマトリクスを乗算
-		XMVECTOR v[4];	//頂点
 		for (int j = 0; j < 4; j++)
 		{
-			v[j] = XMVector3TransformNormal(basePos[j], mBillboard);
+			v[j] = XMVector3TransformNormal(v[j], mBillboard);
 
-			//ワールド座標を適応
-			v[j] = XMVectorAdd(v[j], worldPos);
+			//パーティクルの位置に変換
+			v[j] = XMVectorAdd(v[j], pParticle[i].pos);
 
-			//レンダリングされる頂点（vtx）に座標を代入
-			vtx[j].x = XMVectorGetX(v[j]);
-			vtx[j].y = XMVectorGetY(v[j]);
-			vtx[j].z = XMVectorGetZ(v[j]);
+			//描画用頂点に設定
+			vtx[i * 4 + j].x = XMVectorGetX(v[j]);
+			vtx[i * 4 + j].y = XMVectorGetY(v[j]);
+			vtx[i * 4 + j].z = XMVectorGetZ(v[j]);
 		}
+
+		//インデックスを設定
+		idx[index * 6 + 0] = index * 4 + 0; idx[index * 6 + 1] = index * 4 + 1; idx[index * 6 + 2] = index * 4 + 2;
+		idx[index * 6 + 3] = index * 4 + 1; idx[index * 6 + 4] = index * 4 + 3; idx[index * 6 + 5] = index * 4 + 2;
+		index++;
+
+		IndexNum += 6;
 
 		vnDebugDraw::Line(&v[0], &v[1]);
 		vnDebugDraw::Line(&v[1], &v[3]);
@@ -348,7 +370,7 @@ void vnEmitter::render()
 {
 	setVertexPosition();
 
-#if 0
+#if 1
 	//ワールドマトリクスの計算
 	XMMATRIX trans = XMMatrixTranslation(getPositionX(), getPositionY(), getPositionZ());
 	XMMATRIX rotate = XMMatrixRotationRollPitchYaw(getRotationX(), getRotationY(), getRotationZ());
@@ -372,7 +394,7 @@ void vnEmitter::render()
 
 	//コンスタントバッファに情報を設定
 	XMStoreFloat4x4(&pConstBuffer->WVP, XMMatrixTranspose(WVP));
-	XMStoreFloat4x4(&pConstBuffer->World, W));
+	XMStoreFloat4x4(&pConstBuffer->World, W);
 	XMStoreFloat4(&pConstBuffer->LightDir, *vnLight::getILightDir());
 	XMStoreFloat4(&pConstBuffer->LightCol, *vnLight::getLightColor());
 	XMStoreFloat4(&pConstBuffer->LightAmb, *vnLight::getAmbient());

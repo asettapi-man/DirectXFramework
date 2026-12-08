@@ -27,6 +27,9 @@ private:
 	//インデックスデータ
 	WORD* idx;
 
+	//描画されるインデックス数
+	int IndexNum;
+
 	//頂点バッファ
 	ID3D12Resource* vertBuff;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView;
