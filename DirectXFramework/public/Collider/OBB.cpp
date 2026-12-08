@@ -12,9 +12,9 @@
 //コンストラクタ
 OBB::OBB()
 {
-	localOBB.Center = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	localOBB.Extents = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	localOBB.Orientation = XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f);
+	bob.Center = XMFLOAT3(0.0f, 0.0f, 0.0f);
+	bob.Extents = XMFLOAT3(0.0f, 0.0f, 0.0f);
+	bob.Orientation = XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f);
 	isEnable = true;
 }
 
@@ -26,11 +26,9 @@ OBB::OBB()
 /// <param name="orientation">回転</param>
 void OBB::Initialize(const XMFLOAT3& center, const XMFLOAT3& extents, const XMFLOAT4 orientation)
 {
-	localOBB.Center = center;
-	localOBB.Extents = extents;
-	localOBB.Orientation = orientation;
-
-	worldOBB = localOBB;
+	bob.Center = center;
+	bob.Extents = extents;
+	bob.Orientation = orientation;
 }
 
 /// <summary>
@@ -47,7 +45,7 @@ bool OBB::Intersects(const OBB& other) const
 	}
 
 	//当たり判定
-	return worldOBB.Intersects(other.worldOBB);
+	return bob.Intersects(other.bob);
 }
 
 /// <summary>
@@ -56,7 +54,7 @@ bool OBB::Intersects(const OBB& other) const
 void OBB::DebugLineRenderer()
 {
 	XMFLOAT3 corners[8];	//頂点数
-	worldOBB.GetCorners(corners);
+	bob.GetCorners(corners);
 
 	//前の面の辺
 	vnDebugDraw::Line(corners[0].x, corners[0].y, corners[0].z, corners[1].x, corners[1].y, corners[1].z, DEBUGLINECOLOR);

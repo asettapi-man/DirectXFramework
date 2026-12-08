@@ -14,6 +14,16 @@ bool SceneMainGame::initialize()
 	inventoryUI = new InventoryUI();
 	inventoryUI->Initialize();
 
+	anchor = new Anchor(L"data/model/", L"CheckerFlag.vnm", XMFLOAT3(0.0f, 0.0f, 0.0f), XMFLOAT3(1.0f, 3.0f, 1.0f));
+	anchor->GetModel()->setPosition(0.0f, 0.0f, 30.0f);
+	XMFLOAT3 centerPos = XMFLOAT3(
+		anchor->GetModel()->getPositionX(),
+		anchor->GetModel()->getPositionY() + anchor->GetAABB().GetBoundingBox().Extents.y,
+		anchor->GetModel()->getPositionZ()
+	);
+
+	anchor->GetAABB().SetBoundingBoxCenter(centerPos);
+
 	pShadow = new vnModel(L"data/model/", L"shadow.vnm");		//影
 	pShadow->setTransparent(true);	//影の半透明を有効
 	pShadow->setPositionY(0.01f);	//影の位置を少し浮かせる	Z-Fighting対策
@@ -105,6 +115,7 @@ bool SceneMainGame::initialize()
 	registerObject(player->GetModel());
 	registerObject(pGround);
 	registerObject(pSky);
+	registerObject(anchor->GetModel());
 
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
@@ -159,6 +170,7 @@ void SceneMainGame::terminate()
 	deleteObject(player->GetModel());
 	deleteObject(pGround);
 	deleteObject(pSky);
+	deleteObject(anchor->GetModel());
 
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
@@ -295,8 +307,8 @@ void SceneMainGame::execute()
 	float hitDistance = 0.0f;	//衝突点からカメラの位置までの距離を返す
 	for (std::size_t i = 0; i < materials.size(); i++)
 	{
-		//資材クラスが所持しているAABBColliderとの距離を確認
-		if (materials[i]->GetOBB().GetWorldOBB().Intersects(
+		//OBBとRayの判定
+		if (materials[i]->GetOBB().GetBOB().Intersects(
 			linePos,
 			lineDir,
 			hitDistance)
@@ -336,13 +348,29 @@ void SceneMainGame::execute()
 				}
 			}
 		}
-		materials[i]->Execute(TimeManager::GetDeltaTime(), holdPos);
 
 		if (vnKeyboard::trg(DIK_E))
 		{
 			//Eキー押下でインベントリに資材追加
 			isAddMaterial = player->AddMaterial(targetMat);
 			if (isAddMaterial) DeleteMaterialData(targetMat);
+		}
+
+		materials[i]->Execute(TimeManager::GetDeltaTime(), holdPos);
+	}
+
+	//アンカーとの当たり判定
+	if (targetMat != nullptr)
+	{
+		if (targetMat->GetOBB().GetBOB().Intersects(anchor->GetAABB().GetBoundingBox()))
+		{
+			targetMat->SetIsConnect(true);							//接続可能にする
+			targetMat->GetModel()->setParent(anchor->GetModel());	//親子関係にする
+			targetMat->GetModel()->setPosition(
+				targetMat->GetOBB().GetBOB().Center.x,
+				targetMat->GetOBB().GetBOB().Center.y,
+				targetMat->GetOBB().GetBOB().Center.z
+			);
 		}
 	}
 
@@ -472,18 +500,17 @@ void SceneMainGame::execute()
 				);
 			}
 
-			vnFont::print((float)vnMainFrame::screenWidth - 150.0f, 0.0f, L"DeltaTime : %.3f", TimeManager::GetDeltaTime());
-
-			/*for (int i = 0; i < BLOCK_NUM; i++)
+			for (std::size_t i = 0; i < materials.size(); i++)
 			{
-				BoundingBox& blockBox = pBlock[i]->getAABBCollider().getBoundingBox();
-				vnFont::print(10.0f, 250.0f + i * 20.0f, L"BlockCollider%d: %.3f, %.3f, %.3f",
+				vnFont::print(400.0f, i * 20.0f, L"materials %d : %.3f, %.3f, %.3f",
 					i,
-					blockBox.Center.x,	//AABBの中心座標X
-					blockBox.Center.y,	//AABBの中心座標Y
-					blockBox.Center.z	//AABBの中心座標Z
+					materials[i]->GetModel()->getPositionX(),
+					materials[i]->GetModel()->getPositionY(),
+					materials[i]->GetModel()->getPositionZ()
 				);
-			}*/
+			}
+
+			vnFont::print((float)vnMainFrame::screenWidth - 150.0f, 0.0f, L"DeltaTime : %.3f", TimeManager::GetDeltaTime());
 #endif
 
 			////極座標 -> 直交座標の変換
@@ -532,6 +559,8 @@ void SceneMainGame::render()
 	{
 		materials[i]->Render();	//当たり判定の枠組み表示
 	}
+
+	anchor->Render();	//アンカーの当たり判定表示
 #endif
 }
 

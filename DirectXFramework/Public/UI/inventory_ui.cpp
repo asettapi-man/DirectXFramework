@@ -2,7 +2,7 @@
 //	"inventory_ui.cpp"											//
 //	インベントリUIクラス										//
 //  インベントリの中身の表示を担当								//
-//									           最終修正日 11/19	//
+//									           最終修正日 12/8	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
@@ -74,7 +74,7 @@ void InventoryUI::Execute(int& index)
 /// 描画処理
 /// </summary>
 /// <param name="inventory">インベントリ情報</param>
-void InventoryUI::Render(Inventory& inventory)
+void InventoryUI::Render(const Inventory& inventory)
 {
 	const std::size_t inventorySize = inventory.GetInventory().size();	//インベントリのサイズ
 	const std::size_t inventorySlotSize = inventorySlots.size();		//インベントリUIのサイズ
@@ -124,7 +124,7 @@ void InventoryUI::Render(Inventory& inventory)
 /// </summary>
 /// <param name="loopNum">追加回数</param>
 /// <param name="inventory">インベントリ情報</param>
-void InventoryUI::SetInventorySlot(std::size_t addNum, Inventory& inventory)
+void InventoryUI::SetInventorySlot(std::size_t addNum, const Inventory& inventory)
 {
 	if (addNum <= 0) return;	//０以下なら処理を行わない
 
@@ -158,7 +158,7 @@ void InventoryUI::SetInventorySlot(std::size_t addNum, Inventory& inventory)
 /// </summary>
 /// <param name="target">選択したインベントリスロット</param>
 /// <returns>一致した要素がある番号を返す</returns>
-int InventoryUI::GetSelectedIndex(InventorySlot& target)
+int InventoryUI::GetSelectedIndex(const InventorySlot& target)
 {
 	//インベントリ画面にあるスロットすべてを確認
 	for (std::size_t i = 0; i < inventorySlots.size(); i++)

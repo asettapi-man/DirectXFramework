@@ -15,7 +15,7 @@ public:
 	void Initialize(const XMFLOAT3& center, const XMFLOAT3& extents);
 
 	//== AABB‚Ì“–‚½‚è”»’è‚Ìæ“¾ ==
-	inline BoundingBox& GetBoundingBox() { return boundingBox; }	//AABB‚Ì“–‚½‚è”»’è‚ğæ“¾
+	inline const BoundingBox& GetBoundingBox() const { return boundingBox; }	//AABB‚Ì“–‚½‚è”»’è‚ğæ“¾
 
 	//“–‚½‚è”»’è‚Ìİ’è
 	void SetBoundingBox(const BoundingBox& box);

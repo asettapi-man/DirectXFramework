@@ -42,20 +42,20 @@ public:
 	InventoryUI();		//コンストラクタ
 	~InventoryUI();		//デストラクタ
 
-	void Initialize();					//初期化
-	void Execute(int& index);			//継続処理
-	void Render(Inventory& inventory);	//描画処理
+	void Initialize();							//初期化
+	void Execute(int& index);					//継続処理
+	void Render(const Inventory& inventory);	//描画処理
 
 	inline std::vector<InventorySlot*> GetInventoryUI() const { return inventorySlots; }	//インベントリスロット配列取得
 	inline bool GetIsVisible() const { return isVisible; }									//表示フラグ取得
 	inline bool GetIsSelected() const { return isSelected; }								//選択フラグ取得
-	int GetSelectedIndex(InventorySlot& inventorySlot);										//選択したインベントリスロットの番号取得
+	int GetSelectedIndex(const InventorySlot& inventorySlot);								//選択したインベントリスロットの番号取得
 
 	inline void SetIsVisible(bool flag) { isVisible = flag; }		//表示フラグ設定
 	inline void SetIsSelected(bool flag) { isSelected = flag; }		//選択フラグ設定
 
 	
-	void SetInventorySlot(std::size_t loopNum, Inventory& inventory);	//インベントリスロット追加
-	void DeleteInventorySlot(InventorySlot* inventorySlot);				//インベントリスロット削除
+	void SetInventorySlot(std::size_t loopNum, const Inventory& inventory);	//インベントリスロット追加
+	void DeleteInventorySlot(InventorySlot* inventorySlot);					//インベントリスロット削除
 
 };

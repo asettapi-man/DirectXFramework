@@ -14,4 +14,7 @@ protected:
 
 public:
 	virtual bool CanConnect() const{ return isConnect; }	//接続可能か調べる
+
+	virtual bool GetIsConnect() const { return isConnect; }		//接続可能フラグ取得
+	virtual void SetIsConnect(bool flag) { isConnect = flag; }	//接続可能フラグ設定
 };

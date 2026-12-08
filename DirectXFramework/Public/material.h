@@ -69,13 +69,13 @@ public:
 	void Execute(double deltaTime, const XMVECTOR holdPos);		//継続処理
 	void Render();												//AABBコライダー描画
 
-	inline vnModel* GetModel() const { return model; }		//モデル情報取得
-	inline OBB& GetOBB() { return obb; }				//OBB取得
-	inline ItemData& GetItemData() { return itemData; }		//資材情報取得
-	inline MaterialState& GetState() { return state; }		//資材状態取得
-	inline float GetForce() const { return force; }			//投擲力取得
-	inline bool GetIsHold() const { return isHold; }		//保持フラグ取得
-	inline bool GetIsThrow() const { return isThrow; }		//投擲フラグ取得
+	inline vnModel* GetModel() const { return model; }				//モデル情報取得
+	inline OBB& GetOBB() { return obb; }							//OBB取得
+	inline ItemData& GetItemData() { return itemData; }				//資材情報取得
+	inline MaterialState& GetState() { return state; }				//資材状態取得
+	inline float GetForce() const { return force; }					//投擲力取得
+	inline bool GetIsHold() const { return isHold; }				//保持フラグ取得
+	inline bool GetIsThrow() const { return isThrow; }				//投擲フラグ取得
 
 	inline void SetMaterialState(MaterialState state) { this->state = state; }	//資材状態設定
 	inline void SetIsHold(bool flag) { isHold = flag; }							//保持フラグ設定

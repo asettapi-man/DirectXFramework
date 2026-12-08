@@ -4,6 +4,7 @@
 #include "../material.h"
 #include "../UI/crosshair_ui.h"
 #include "../UI/inventory_ui.h"
+#include "../anchor.h"
 
 class SceneMainGame : public vnScene
 {
@@ -23,6 +24,7 @@ private:
 	Player* player;				//プレイヤー
 	CrosshairUI* crosshairUI;	//クロスヘア
 	InventoryUI* inventoryUI;	//インベントリUI
+	Anchor* anchor;				//アンカー
 
 	vnModel* pShadow;			//影オブジェクト
 	vnModel* pGround;			//地面オブジェクト

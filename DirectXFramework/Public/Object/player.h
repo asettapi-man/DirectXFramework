@@ -24,7 +24,7 @@ private:
 	eDirection direction;
 
 	vnModel* model;				//プレイヤーモデル
-	AABB aabbCollider;	//AABBの当たり判定
+	AABB aabbCollider;			//AABBの当たり判定
 	Inventory inventory;		//インベントリ情報
 	
 	XMVECTOR vMove;		//移動ベクトル
@@ -42,7 +42,7 @@ public:
 
 	// == ゲッター関数 == 
 	inline vnModel* GetModel() const { return model; }						//モデルの取得
-	inline AABB& GetAABBCollider() { return aabbCollider; }			//AABBの当たり判定の取得
+	inline AABB& GetAABBCollider() { return aabbCollider; }					//AABBの当たり判定の取得
 	inline Inventory& GetInventory() { return inventory; }					//インベントリ情報の取得
 
 	inline XMVECTOR GetvMove() const { return vMove; }						//移動ベクトルの取得

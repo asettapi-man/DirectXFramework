@@ -2,7 +2,7 @@
 //	"player.cpp"												//
 //	プレイヤークラス											//
 //	フィールド上の動きや操作面を担当							//
-//									           最終修正日 12/2	//
+//									           最終修正日 12/8	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
@@ -218,8 +218,8 @@ bool Player::CheckPlayerCollision(AABB& c)
 	AABB& pc = aabbCollider;
 
 	//BoundingBoxの取得
-	BoundingBox& m1BoundingBox = pc.GetBoundingBox();
-	BoundingBox& m2BoundingBox = c.GetBoundingBox();
+	const BoundingBox& m1BoundingBox = pc.GetBoundingBox();
+	const BoundingBox& m2BoundingBox = c.GetBoundingBox();
 
 	if (pc.Intersects(c))
 	{
