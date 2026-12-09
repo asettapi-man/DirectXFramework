@@ -85,26 +85,26 @@ bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* t
 
 	//衝突判定
 	//三角形の辺のベクトル作成
-	XMVECTOR edge1 = XMVectorSubtract(tri->v[1], tri->v[0]);
-	XMVECTOR edge2 = XMVectorSubtract(tri->v[2], tri->v[1]);
-	XMVECTOR edge3 = XMVectorSubtract(tri->v[0], tri->v[2]);
+	XMVECTOR edge0 = XMVectorSubtract(tri->v[1], tri->v[0]);
+	XMVECTOR edge1 = XMVectorSubtract(tri->v[2], tri->v[1]);
+	XMVECTOR edge2 = XMVectorSubtract(tri->v[0], tri->v[2]);
 
 	//衝突点と三角形の各頂点のベクトル作成
-	XMVECTOR hitEdge1 = XMVectorSubtract(*hit, tri->v[0]);
-	XMVECTOR hitEdge2 = XMVectorSubtract(*hit, tri->v[1]);
-	XMVECTOR hitEdge3 = XMVectorSubtract(*hit, tri->v[2]);
+	XMVECTOR hitEdge0 = XMVectorSubtract(*hit, tri->v[0]);
+	XMVECTOR hitEdge1 = XMVectorSubtract(*hit, tri->v[1]);
+	XMVECTOR hitEdge2 = XMVectorSubtract(*hit, tri->v[2]);
 
 	//三角形の辺と衝突点のベクトルの外積を計算（法線ベクトルと同じ方向かどうかを判定するため）
+	XMVECTOR cross0 = XMVector3Cross(edge0, hitEdge0);
 	XMVECTOR cross1 = XMVector3Cross(edge1, hitEdge1);
 	XMVECTOR cross2 = XMVector3Cross(edge2, hitEdge2);
-	XMVECTOR cross3 = XMVector3Cross(edge3, hitEdge3);
 
 	//外積と法線ベクトルの内積を計算
+	cross0 = XMVector3Dot(cross0, tri->plane.Normal);
 	cross1 = XMVector3Dot(cross1, tri->plane.Normal);
 	cross2 = XMVector3Dot(cross2, tri->plane.Normal);
-	cross3 = XMVector3Dot(cross3, tri->plane.Normal);
 
-	if (XMVectorGetY(cross1) > 0.0f && XMVectorGetY(cross2) > 0.0f && XMVectorGetY(cross3) > 0.0f)
+	if (XMVectorGetY(cross0) > 0.0f && XMVectorGetY(cross1) > 0.0f && XMVectorGetY(cross2) > 0.0f)
 	{
 		return true;
 	}

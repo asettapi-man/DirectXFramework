@@ -1,221 +1,37 @@
 #include "../../framework.h"
 #include "../../Framework/environment.h"
 
-bool SceneGroundTest::isCollide(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos, XMVECTOR* lineDir, float length)
-{
-	bool result = false;	//return用変数
-
-	//地面とプレイヤーの当たり判定
-	//頂点配列の数
-	int vtxNum = pGround->getVertexNum();
-
-	//インデックス配列の数
-	int idxNum = pGround->getIndexNum();
-
-	//頂点配列
-	vnVertex3D* vtx = pGround->getVertex();
-
-	//インデックス配列
-	LPWORD idx = pGround->getIndex();
-
-	XMMATRIX world = *pGround->getWorld();
-
-	//直線情報
-	vnCollide::stLine line;
-	line.Pos = *linePos;
-	line.Dir = *lineDir;
-
-	//三角形の情報
-	vnCollide::stTriangle tri;
-
-	for (int i = 0; i < idxNum; i += 3)
-	{
-		//各３頂点番号を取得
-		int idx0 = idx[i + 0];
-		int idx1 = idx[i + 1];
-		int idx2 = idx[i + 2];
-
-		//各３頂点の位置を取得
-		XMVECTOR firstPoint = XMVectorSet(
-			vtx[idx0].x,
-			vtx[idx0].y,
-			vtx[idx0].z,
-			0.0f
-		);	//vertex0
-
-		XMVECTOR secondPoint = XMVectorSet(
-			vtx[idx1].x,
-			vtx[idx1].y,
-			vtx[idx1].z,
-			0.0f
-		);	//vertex1
-
-		XMVECTOR thirdPoint = XMVectorSet(
-			vtx[idx2].x,
-			vtx[idx2].y,
-			vtx[idx2].z,
-			0.0f
-		);	//vertex2
-
-		//ワールド座標に変換
-		firstPoint = XMVector3TransformCoord(firstPoint, world);
-		secondPoint = XMVector3TransformCoord(secondPoint, world);
-		thirdPoint = XMVector3TransformCoord(thirdPoint, world);
-
-		//平面（三角形）の情報
-		tri.fromPoints(&firstPoint, &secondPoint, &thirdPoint);
-
-		XMVECTOR hit;
-
-		if (vnCollide::isCollide(&hit, &line, &tri))
-		{
-			*out = hit;
-			if (nor) *nor = tri.plane.Normal;
-			result = true;
-		}
-	}
-	return result;
-}
-
-//線分と地形（三角形群）の衝突を調べる関数（メッシュ単位）
-//return -1 : 衝突無し
-// >= 0 : メッシュ番号
-int SceneGroundTest::isCollideMesh(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos, XMVECTOR* lineDir, float length)
-{
-	int result = -1;	//return用変数
-
-	//地面とプレイヤーの当たり判定
-	//頂点配列の数
-	int vtxNum = pGround->getVertexNum();
-
-	//インデックス配列の数
-	int idxNum = pGround->getIndexNum();
-
-	//メッシュの数
-	int meshNum = pGround->getMeshNum();
-
-	//頂点配列
-	vnVertex3D* vtx = pGround->getVertex();
-
-	//インデックス配列
-	LPWORD idx = pGround->getIndex();
-
-	vnModel_MeshData* pMesh = pGround->getMesh();
-
-	XMMATRIX world = *pGround->getWorld();
-
-	for (int m = 0; m < meshNum; m++)
-	{
-		//メッシュ単位の情報
-		int iNum = pMesh[m].IndexNum;		//メッシュ単位のインデックス数
-		int s_idx = pMesh[m].StartIndex;	//メッシュ単位のインデックスの先頭番号
-
-		for (int i = 0; i < iNum; i += 3)
-		{
-			//各３頂点番号を取得
-			int idx0 = idx[s_idx + i + 0];
-			int idx1 = idx[s_idx + i + 1];
-			int idx2 = idx[s_idx + i + 2];
-
-			//各３頂点の位置を取得
-			XMVECTOR firstPoint = XMVectorSet(
-				vtx[idx0].x,
-				vtx[idx0].y,
-				vtx[idx0].z,
-				0.0f
-			);	//vertex0
-
-			XMVECTOR secondPoint = XMVectorSet(
-				vtx[idx1].x,
-				vtx[idx1].y,
-				vtx[idx1].z,
-				0.0f
-			);	//vertex1
-
-			XMVECTOR thirdPoint = XMVectorSet(
-				vtx[idx2].x,
-				vtx[idx2].y,
-				vtx[idx2].z,
-				0.0f
-			);	//vertex2
-
-			//ワールド座標に変換
-			firstPoint = XMVector3TransformCoord(firstPoint, world);
-			secondPoint = XMVector3TransformCoord(secondPoint, world);
-			thirdPoint = XMVector3TransformCoord(thirdPoint, world);
-
-			//平面（三角形）の情報
-			XMVECTOR v1, v2;
-			v1 = XMVectorSubtract(secondPoint, firstPoint);
-			v2 = XMVectorSubtract(thirdPoint, firstPoint);
-
-			planeNormal = XMVector3Cross(v1, v2);	//外積で法線ベクトルを求める
-			planeNormal = XMVector3Normalize(planeNormal);	//正規化
-
-			XMVECTOR vDot = XMVector3Dot(planeNormal, firstPoint);	//ある１頂点と法線ベクトルから内積を求める
-			planeDistance = -XMVectorGetX(vDot);	//距離
-
-			float s, d;
-			XMVECTOR vS = XMVector3Dot(planeNormal, *linePos);
-			s = XMVectorGetX(vS);
-			s += planeDistance;
-
-			XMVECTOR vD = XMVector3Dot(planeNormal, *linePos + *lineDir);
-			d = XMVectorGetX(vD);
-			d += planeDistance;
-
-			float t = s / (s - d);	//傾き
-			float dif = s - d;	//floatの差
-
-			if (fabsf(dif < 0.000001f)) continue;
-			if (t < 0) continue;		//Directionの逆側は当たらない（半直線）
-			if (t > length) continue;	//一定距離以上当たらない（線分）
-
-			XMVECTOR hit = *linePos + *lineDir * t;
-
-			//①各３頂点の距離を求める（0 -> 1, 1 -> 2, 2 -> 0）
-			XMVECTOR firstEdge = XMVectorSubtract(secondPoint, firstPoint);
-			XMVECTOR secondEdge = XMVectorSubtract(thirdPoint, secondPoint);
-			XMVECTOR thirdEdge = XMVectorSubtract(firstPoint, thirdPoint);
-
-			//rayと各３頂点の位置の差分
-			XMVECTOR firstHitEdge = XMVectorSubtract(hit, firstPoint);
-			XMVECTOR secondHitEdge = XMVectorSubtract(hit, secondPoint);
-			XMVECTOR thirdHitEdge = XMVectorSubtract(hit, thirdPoint);
-
-			//③　①と②の外積を求める（求めたy成分で触れているか判定する）
-			XMVECTOR firstCross = XMVector3Cross(firstEdge, firstHitEdge);
-			XMVECTOR secondCross = XMVector3Cross(secondEdge, secondHitEdge);
-			XMVECTOR thirdCross = XMVector3Cross(thirdEdge, thirdHitEdge);
-
-			//法線ベクトルとの内積を求める
-			firstCross = XMVector3Dot(firstCross, planeNormal);
-			secondCross = XMVector3Dot(secondCross, planeNormal);
-			thirdCross = XMVector3Dot(thirdCross, planeNormal);
-
-			float fC = XMVectorGetX(firstCross);
-			float sC = XMVectorGetX(secondCross);
-			float tC = XMVectorGetX(thirdCross);
-
-			if (fC >= 0.0f && sC >= 0.0f && tC >= 0.0f)
-			{
-				//衝突座標を返却用変数に代入
-				*out = hit;
-				if (nor) *nor = planeNormal;
-				result = m;	//衝突したメッシュ番号を返却
-			}
-		}	//End of Vertex Loop
-	}	//End of Mesh Loop
-	return result;
-}
-
 //初期化関数
 bool SceneGroundTest::initialize()
 {	
 	//== 生成 ==
 	pPlayer = new vnModel(L"data/model/bear/", L"bear.vnm");		//プレイヤー
 	pPlayer->setPosition(0.0f, 0.0f, 0.0f);
-	pGround = new vnModel(L"data/model/", L"overpass.vnm");	//地面
+
+	WCHAR bg_folder[64], bg_file[64];
+
+	int bg_pattern = 1;
+	switch (bg_pattern)
+	{
+	case 0:
+		wsprintf(bg_folder, L"data/model/");
+		wsprintf(bg_file, L"noised_ground.vnm");
+		break;
+	case 1:
+		wsprintf(bg_folder, L"data/model/");
+		wsprintf(bg_file, L"overpass.vnm");
+		break;
+	case 2:
+		wsprintf(bg_folder, L"data/model/");
+		wsprintf(bg_file, L"overpass_000.vnm");
+		break;
+	case 3:
+		wsprintf(bg_folder, L"data/model/");
+		wsprintf(bg_file, L"colored_ground.vnm");
+		break;
+	}
+
+	pGround = new vnModel(bg_folder, bg_file);	//地面
 
 	//シーンに登録
 	registerObject(pPlayer);
@@ -228,7 +44,6 @@ bool SceneGroundTest::initialize()
 
 	reverseH = false;	//水平反転
 	reverseV = false;	//垂直反転
-	isJump = false;	//ジャンプフラグ
 
 	velocity = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 	gravity = XMVectorSet(0.0f, -0.01f, 0.0f, 0.0f);
@@ -236,7 +51,7 @@ bool SceneGroundTest::initialize()
 	jumpForce = 0.3f;
 	playerGroundID = -1;
 
-	debugLineColor = 0xff00ff00;
+	debugLineColor = 0xff00ffff;
 
 	return true;
 }
@@ -305,17 +120,19 @@ void SceneGroundTest::execute()
 
 	{
 		//進行方向の地形を調べて進めるか判断
-		XMVECTOR hit, nor;	//衝突位置取得変数
-		XMVECTOR vPos = *pPlayer->getPosition();
-		vPos = XMVectorAdd(vPos, XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
-		XMVECTOR vDir = XMVector3Normalize(vMove);
+		vnCollide::stLine line;
+		line.Pos = *pPlayer->getPosition();
+		line.Pos = XMVectorAdd(line.Pos, XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f));
+		line.Dir = XMVector3Normalize(vMove);
 		float length = XMVectorGetX(XMVector3Length(vMove));
+		length += 1.0f;
 
-		XMVECTOR linePosEnd = vPos + vDir * length;
-		vnDebugDraw::Line(&vPos, &linePosEnd, debugLineColor);
+		XMVECTOR linePosEnd = line.Pos + line.Dir * length;
+		vnDebugDraw::Line(&line.Pos, &linePosEnd, debugLineColor);
 
 		//壁との衝突判定
-		bool result = isCollide(&hit, &nor, &vPos, &vDir, length);
+		XMVECTOR hit, nor;	//衝突位置取得変数
+		bool result = isCollide(&hit, &nor, &line.Pos, &line.Dir, length);
 
 		if (result == true)
 		{
@@ -327,6 +144,18 @@ void SceneGroundTest::execute()
 		pPlayer->addPosition(&vMove);
 
 		vnFont::print(10.0f, 90.0f, L"wall_result : %s", result ? L"true" : L"false");
+
+		vnFont::print(10.0f, 210.0f, L"line_Pos : %.3f, %.3f, %.3f",
+			XMVectorGetX(line.Pos),
+			XMVectorGetY(line.Pos),
+			XMVectorGetZ(line.Pos)
+		);
+
+		vnFont::print(10.0f, 230.0f, L"linePosEnd : %.3f, %.3f, %.3f",
+			XMVectorGetX(linePosEnd),
+			XMVectorGetY(linePosEnd),
+			XMVectorGetZ(linePosEnd)
+		);
 	}
 
 	//プレイヤーの角度を進行方向に向ける
@@ -366,26 +195,19 @@ void SceneGroundTest::execute()
 		pPlayer->setRotationY(ry);	//プレイヤーのY軸の回転角度を更新
 	}
 
-	if (vnKeyboard::trg(DIK_SPACE) && !isJump && playerGroundID != 2)
+	if (vnKeyboard::trg(DIK_SPACE) && playerGroundID != 2)
 	{
 		if (playerGroundID == 3) jumpForce *= 2.0f;
-		isJump = true;
 		velocity = XMVectorSet(0.0f, jumpForce, 0.0f, 0.0f);
 	}
 
 	velocity += gravity;	//面との当たり判定が成立していないとき
 	pPlayer->addPositionY(XMVectorGetY(velocity));
 
-	if (XMVectorGetY(velocity) < 0.0f)
-	{
-		isJump = true;	//落下中はジャンプ不可
-	}
-
-	XMVECTOR hit;	//衝突座標を受け取る変数
 	vnCollide::stLine line;
 	line.Pos = *pPlayer->getPosition();
-	line.Pos = XMVectorAdd(linePos, XMVectorSet(0.0f, 0.1f, 0.0f, 0.0f));
-	line.Pos = XMVectorAdd(linePos, vMove * 5.0f);	//進行方向に5.0f進める
+	line.Pos = XMVectorAdd(line.Pos, XMVectorSet(0.0f, 0.1f, 0.0f, 0.0f));
+	//line.Pos = XMVectorAdd(line.Pos, vMove * 1.0f);	//進行方向に5.0f進める
 	line.Dir = XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
 	float length = 0.3f;
 
@@ -394,13 +216,14 @@ void SceneGroundTest::execute()
 	vnDebugDraw::Line(&line.Pos, &linePosEnd, debugLineColor);
 	
 	//地面判定
+	XMVECTOR hit;	//衝突座標を受け取る変数
 	//bool result = isCollide(&hit, &linePos, &lineDir, length);
 	int result = isCollideMesh(&hit, NULL, &line.Pos, &line.Dir, length);
 	playerGroundID = result;
 
 	if (result >= 0)
 	{
-		isJump = false;
+		//isJump = false;
 
 		//プレイヤーの位置をコライダーの上に移動
 		pPlayer->setPositionY(XMVectorGetY(hit));
@@ -526,6 +349,7 @@ void SceneGroundTest::execute()
 	vnFont::print(10.0f, 150.0f, L"MeshNum : %d", pGround->getMeshNum());
 
 	vnFont::print(10.0f, 170.0f, L"Hit Mesh : %d", result);
+	vnFont::print(10.0f, 190.0f, L"GroundID : %d", playerGroundID);
 
 	vnScene::execute();
 }
@@ -544,4 +368,212 @@ void SceneGroundTest::render()
 	//}
 
 	vnScene::render();
+}
+
+bool SceneGroundTest::isCollide(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos, XMVECTOR* lineDir, float length)
+{
+	bool result = false;	//return用変数
+
+	//地面のモデルから三角形を取り出す
+	//頂点配列の数
+	int vtxNum = pGround->getVertexNum();
+
+	//インデックス配列の数
+	int idxNum = pGround->getIndexNum();
+
+	//頂点配列
+	vnVertex3D* vtx = pGround->getVertex();
+
+	//インデックス配列
+	LPWORD idx = pGround->getIndex();
+
+	XMMATRIX world = *pGround->getWorld();
+
+	//直線情報
+	vnCollide::stLine line;
+	line.Pos = *linePos;
+	line.Dir = *lineDir;
+
+	//三角形の情報
+	vnCollide::stTriangle tri;
+
+	for (int i = 0; i < idxNum; i += 3)
+	{
+		//各３頂点番号を取得
+		int idx0 = idx[i + 0];
+		int idx1 = idx[i + 1];
+		int idx2 = idx[i + 2];
+
+		//各３頂点の位置を取得
+		XMVECTOR vtx0 = XMVectorSet(
+			vtx[idx0].x,
+			vtx[idx0].y,
+			vtx[idx0].z,
+			0.0f
+		);	//vertex0
+
+		XMVECTOR vtx1 = XMVectorSet(
+			vtx[idx1].x,
+			vtx[idx1].y,
+			vtx[idx1].z,
+			0.0f
+		);	//vertex1
+
+		XMVECTOR vtx2 = XMVectorSet(
+			vtx[idx2].x,
+			vtx[idx2].y,
+			vtx[idx2].z,
+			0.0f
+		);	//vertex2
+
+		//ワールド座標に変換
+		vtx0 = XMVector3TransformCoord(vtx0, world);
+		vtx1 = XMVector3TransformCoord(vtx1, world);
+		vtx2 = XMVector3TransformCoord(vtx2, world);
+
+		//平面（三角形）の情報
+		tri.fromPoints(&vtx0, &vtx1, &vtx2);
+
+		XMVECTOR hit;
+
+		if (vnCollide::isCollide(&hit, &line, &tri))
+		{
+			*out = hit;
+			if (nor) *nor = tri.plane.Normal;
+			result = true;
+		}
+	}
+	return result;
+}
+
+//線分と地形（三角形群）の衝突を調べる関数（メッシュ単位）
+//return -1 : 衝突無し
+// >= 0 : メッシュ番号
+int SceneGroundTest::isCollideMesh(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos, XMVECTOR* lineDir, float length)
+{
+	int result = -1;	//return用変数
+
+	//地面とプレイヤーの当たり判定
+	//頂点配列の数
+	int vtxNum = pGround->getVertexNum();
+
+	//インデックス配列の数
+	int idxNum = pGround->getIndexNum();
+
+	//メッシュの数
+	int meshNum = pGround->getMeshNum();
+
+	//頂点配列
+	vnVertex3D* vtx = pGround->getVertex();
+
+	//インデックス配列
+	LPWORD idx = pGround->getIndex();
+
+	vnModel_MeshData* pMesh = pGround->getMesh();
+
+	XMMATRIX world = *pGround->getWorld();
+
+	for (int m = 0; m < meshNum; m++)
+	{
+		//メッシュ単位の情報
+		int iNum = pMesh[m].IndexNum;		//メッシュ単位のインデックス数
+		int s_idx = pMesh[m].StartIndex;	//メッシュ単位のインデックスの先頭番号
+
+		for (int i = 0; i < iNum; i += 3)
+		{
+			//各３頂点番号を取得
+			int idx0 = idx[s_idx + i + 0];
+			int idx1 = idx[s_idx + i + 1];
+			int idx2 = idx[s_idx + i + 2];
+
+			//各３頂点の位置を取得
+			XMVECTOR vtx0 = XMVectorSet(
+				vtx[idx0].x,
+				vtx[idx0].y,
+				vtx[idx0].z,
+				0.0f
+			);	//vertex0
+
+			XMVECTOR vtx1 = XMVectorSet(
+				vtx[idx1].x,
+				vtx[idx1].y,
+				vtx[idx1].z,
+				0.0f
+			);	//vertex1
+
+			XMVECTOR vtx2 = XMVectorSet(
+				vtx[idx2].x,
+				vtx[idx2].y,
+				vtx[idx2].z,
+				0.0f
+			);	//vertex2
+
+			//ワールド座標に変換
+			vtx0 = XMVector3TransformCoord(vtx0, world);
+			vtx1 = XMVector3TransformCoord(vtx1, world);
+			vtx2 = XMVector3TransformCoord(vtx2, world);
+
+			//平面（三角形）の情報
+			XMVECTOR v1, v2;
+			v1 = XMVectorSubtract(vtx1, vtx0);
+			v2 = XMVectorSubtract(vtx2, vtx0);
+
+			planeNormal = XMVector3Cross(v1, v2);	//外積で法線ベクトルを求める
+			planeNormal = XMVector3Normalize(planeNormal);	//正規化
+
+			XMVECTOR vDot = XMVector3Dot(planeNormal, vtx0);	//ある１頂点と法線ベクトルから内積を求める
+			planeDistance = -XMVectorGetX(vDot);	//距離
+
+			float s, d;
+			XMVECTOR vS = XMVector3Dot(planeNormal, *linePos);
+			s = XMVectorGetX(vS);
+			s += planeDistance;
+
+			XMVECTOR vD = XMVector3Dot(planeNormal, *linePos + *lineDir);
+			d = XMVectorGetX(vD);
+			d += planeDistance;
+
+			float t = s / (s - d);	//傾き
+			float dif = s - d;	//floatの差
+
+			if (fabsf(dif < 0.000001f)) continue;
+			if (t < 0) continue;		//Directionの逆側は当たらない（半直線）
+			if (t > length) continue;	//一定距離以上当たらない（線分）
+
+			XMVECTOR hit = *linePos + *lineDir * t;
+
+			//①各３頂点の距離を求める（0 -> 1, 1 -> 2, 2 -> 0）
+			XMVECTOR firstEdge = XMVectorSubtract(vtx1, vtx0);
+			XMVECTOR secondEdge = XMVectorSubtract(vtx2, vtx1);
+			XMVECTOR thirdEdge = XMVectorSubtract(vtx0, vtx2);
+
+			//rayと各３頂点の位置の差分
+			XMVECTOR firstHitEdge = XMVectorSubtract(hit, vtx0);
+			XMVECTOR secondHitEdge = XMVectorSubtract(hit, vtx1);
+			XMVECTOR thirdHitEdge = XMVectorSubtract(hit, vtx2);
+
+			//③　①と②の外積を求める（求めたy成分で触れているか判定する）
+			XMVECTOR firstCross = XMVector3Cross(firstEdge, firstHitEdge);
+			XMVECTOR secondCross = XMVector3Cross(secondEdge, secondHitEdge);
+			XMVECTOR thirdCross = XMVector3Cross(thirdEdge, thirdHitEdge);
+
+			//法線ベクトルとの内積を求める
+			firstCross = XMVector3Dot(firstCross, planeNormal);
+			secondCross = XMVector3Dot(secondCross, planeNormal);
+			thirdCross = XMVector3Dot(thirdCross, planeNormal);
+
+			float fC = XMVectorGetX(firstCross);
+			float sC = XMVectorGetX(secondCross);
+			float tC = XMVectorGetX(thirdCross);
+
+			if (fC >= 0.0f && sC >= 0.0f && tC >= 0.0f)
+			{
+				//衝突座標を返却用変数に代入
+				*out = hit;
+				if (nor) *nor = planeNormal;
+				result = m;	//衝突したメッシュ番号を返却
+			}
+		}	//End of Vertex Loop
+	}	//End of Mesh Loop
+	return result;
 }

@@ -30,7 +30,6 @@ private:
 	XMVECTOR linePos;	//線分の位置
 	XMVECTOR lineDir;	//線分の向き
 	float jumpForce;	//ジャンプ力
-	bool isJump;	//ジャンプフラグ
 
 	int playerGroundID;	//プレイヤーが接続している地面のメッシュ番号
 

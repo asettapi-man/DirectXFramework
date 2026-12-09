@@ -15,7 +15,7 @@ bool SceneMainGame::initialize()
 	inventoryUI->Initialize();
 
 	anchor = new Anchor(L"data/model/", L"CheckerFlag.vnm", XMFLOAT3(0.0f, 0.0f, 0.0f), XMFLOAT3(1.0f, 3.0f, 1.0f));
-	anchor->GetModel()->setPosition(0.0f, 0.0f, 30.0f);
+	anchor->GetModel()->setPosition(30.0f, 0.0f, 0.0f);
 	XMFLOAT3 centerPos = XMFLOAT3(
 		anchor->GetModel()->getPositionX(),
 		anchor->GetModel()->getPositionY() + anchor->GetAABB().GetBoundingBox().Extents.y,
