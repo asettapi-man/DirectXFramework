@@ -20,11 +20,11 @@ void vnCollide::stLine::fromPoints(const XMVECTOR* p1, const XMVECTOR* p2)
 void vnCollide::stPlane::fromPoints(const XMVECTOR* p1, const XMVECTOR* p2, const XMVECTOR* p3)
 {
 	XMVECTOR v, w;
-	v = XMVectorSubtract(*p3, *p2);
+	v = XMVectorSubtract(*p3, *p1);
 	w = XMVectorSubtract(*p2, *p1);
 	Normal = XMVector3Cross(v, w);
 	Normal = XMVector3Normalize(Normal);
-	Distance = XMVectorGetX(XMVector3Dot(Normal, *p1));
+	Distance = -XMVectorGetX(XMVector3Dot(Normal, *p1));
 }
 
 //３点から三角形の情報を作成
@@ -78,6 +78,7 @@ bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plan
 	return true;
 }
 
+//直線と三角形の交点を調べる
 bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* tri)
 {
 	//平面と平行であればfalse

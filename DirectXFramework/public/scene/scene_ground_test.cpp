@@ -123,7 +123,8 @@ void SceneGroundTest::execute()
 		vnCollide::stLine line;
 		line.Pos = *pPlayer->getPosition();
 		line.Pos = XMVectorAdd(line.Pos, XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f));
-		line.Dir = XMVector3Normalize(vMove);
+		//line.Dir = XMVector3Normalize(vMove);
+		line.Dir = XMVectorSet(0.0f, 0.0f, -1.0f, 0.0f);
 		float length = XMVectorGetX(XMVector3Length(vMove));
 		length += 1.0f;
 
