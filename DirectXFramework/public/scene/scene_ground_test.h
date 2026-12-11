@@ -42,6 +42,8 @@ private:
 	//0ˆÈã : ƒƒbƒVƒ…”Ô†
 	int isCollideMesh(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos, XMVECTOR* lineDir, float length);
 
+	void DebugLineCollide();
+
 public:
 	
 	bool initialize();
