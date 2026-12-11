@@ -69,7 +69,7 @@ bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plan
 	d += plane->Distance;
 
 	//平行の関係
-	if (ISZERO(s - d) < EPSILON) return false;
+	if (ISZERO(s - d)) return false;
 
 	float t = s / (s - d);	//傾き
 
@@ -101,11 +101,13 @@ bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* t
 	XMVECTOR cross2 = XMVector3Cross(edge2, hitEdge2);
 
 	//外積と法線ベクトルの内積を計算
-	cross0 = XMVector3Dot(cross0, tri->plane.Normal);
-	cross1 = XMVector3Dot(cross1, tri->plane.Normal);
-	cross2 = XMVector3Dot(cross2, tri->plane.Normal);
+	float dot0 = XMVectorGetX(XMVector3Dot(cross0, tri->plane.Normal));
+	float dot1 = XMVectorGetX(XMVector3Dot(cross1, tri->plane.Normal));
+	float dot2 = XMVectorGetX(XMVector3Dot(cross2, tri->plane.Normal));
 
-	if (XMVectorGetY(cross0) > 0.0f && XMVectorGetY(cross1) > 0.0f && XMVectorGetY(cross2) > 0.0f)
+	//内積の値がすべて+または-か調べる
+	if ((dot0 > 0.0f && dot1 > 0.0f && dot2 > 0.0f)
+		|| (dot0 < 0.0f && dot1 < 0.0f && dot2 < 0.0f))
 	{
 		return true;
 	}

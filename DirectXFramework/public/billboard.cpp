@@ -225,6 +225,7 @@ vnBillboard::vnBillboard(float width, float height, const WCHAR* texture_file, f
 
 	setLighting(false);
 
+	setZWrite(false);
 }
 
 vnBillboard::~vnBillboard()

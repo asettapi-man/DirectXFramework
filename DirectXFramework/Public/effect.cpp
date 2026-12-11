@@ -10,16 +10,16 @@
 //パーティクルの最大数
 #define vnPARTICLE_MAX	(1024)
 
-vnEmitter::vnEmitter()
+vnEmitter::vnEmitter(stDesc* pDesc)
 {
 	//パーティクルの作成 & 初期化
 	pParticle = new vnParticle[vnPARTICLE_MAX];
 
 	for (int i = 0; i < vnPARTICLE_MAX; i++)
 	{
-		pParticle[i].pos = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-		pParticle[i].vel = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-		pParticle[i].life = 0.0f;
+		pParticle[i].Pos = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+		pParticle[i].Vel = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+		pParticle[i].Life = 0.0f;
 	}
 
 	//描画情報の初期化
@@ -32,19 +32,23 @@ vnEmitter::vnEmitter()
 	basicDescHeap = NULL;
 
 	//テクスチャの拡張子
-	WCHAR texture_file[64] = L"";// L"data/image/particle/particle001.png";
-	const WCHAR* ext = wcsrchr(texture_file, L'.');
+	if (pDesc->texture_file == NULL)
+	{
+		MessageBoxW(hWnd, L"テクスチャの読み込みに失敗しました。", L"エラー", MB_OK | MB_ICONERROR);
+	}
+
+	const WCHAR* ext = wcsrchr(pDesc->texture_file, L'.');
 
 	//テクスチャの読み込み
 	if (ext != NULL)
 	{
 		if (wcscmp(ext, L".tga") == 0 || wcscmp(ext, L".TGA") == 0)
 		{
-			hr = LoadFromTGAFile(texture_file, TGA_FLAGS_NONE, &metadata, scratchImg);
+			hr = LoadFromTGAFile(pDesc->texture_file, TGA_FLAGS_NONE, &metadata, scratchImg);
 		}
 		else
 		{
-			hr = LoadFromWICFile(texture_file, WIC_FLAGS_NONE, &metadata, scratchImg);
+			hr = LoadFromWICFile(pDesc->texture_file, WIC_FLAGS_NONE, &metadata, scratchImg);
 		}
 		if (hr == S_OK)
 		{
@@ -252,7 +256,7 @@ vnEmitter::vnEmitter()
 		vtx[i * 4 + 0].u = 0.0f;	vtx[i * 4 + 0].v = 0.0f;
 		vtx[i * 4 + 1].u = 1.0f;	vtx[i * 4 + 1].v = 0.0f;
 		vtx[i * 4 + 2].u = 0.0f;	vtx[i * 4 + 2].v = 1.0f;
-		vtx[i * 4 + 3].u = 0.0f;	vtx[i * 4 + 3].v = 1.0f;
+		vtx[i * 4 + 3].u = 1.0f;	vtx[i * 4 + 3].v = 1.0f;
 	}
 
 	IndexNum = 0;
@@ -261,10 +265,15 @@ vnEmitter::vnEmitter()
 	Diffuse = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
 	Ambient = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 	Specular = XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f);
+	TillingOffset = XMVectorSet(1.0f, 1.0f, 0.0f, 0.0f);
+
+	desc = *pDesc;
 
 	setTransparent(true);
 
 	setLighting(false);
+
+	setZWrite(false);
 }
 
 vnEmitter::~vnEmitter()
@@ -283,27 +292,45 @@ void vnEmitter::execute()
 	//パーティクルの放出
 	for (int i = 0; i < vnPARTICLE_MAX; i++)
 	{
-		if (pParticle[i].life > 0.0f) continue;	//放出中は対象外
+		if (pParticle[i].Life > 0.0f) continue;	//放出中は対象外
 
 		//放出の初期設定
-		pParticle[i].pos = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-		pParticle[i].vel = XMVectorSet(
+		pParticle[i].Pos = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+		pParticle[i].Vel = XMVectorSet(
 			(float)(rand() % 2000) / 1000.0f - 1.0f,	//-1 ~ 1
 			(float)(rand() % 1000) / 1000.0f,			//-1 ~ 1
 			(float)(rand() % 2000) / 1000.0f - 1.0f,	//-1 ~ 1
 			0.0f);
-		pParticle[i].vel *= 0.1f;
-		pParticle[i].life = 60.0f;
+		pParticle[i].Vel *= 0.15f;
+
+		float rate = (float)(rand() % 1000) / 1000.0f;
+		pParticle[i].Life = (desc.LifeMax - desc.LifeMin) * rate + desc.LifeMin * (1 - rate);
+		pParticle[i].LifeMax = pParticle[i].Life;
+
+		XMVECTOR col;
+		float rateR = (float)(rand() % 1000) / 1000.0f;
+		float rateG = (float)(rand() % 1000) / 1000.0f;
+		float rateB = (float)(rand() % 1000) / 1000.0f;
+		float rateA = (float)(rand() % 1000) / 1000.0f;
+		float colR = (XMVectorGetX(desc.ColorMax) - XMVectorGetX(desc.ColorMin)) * rateR + XMVectorGetX(desc.ColorMin) * (1 - rateR);
+		float colG = (XMVectorGetX(desc.ColorMax) - XMVectorGetX(desc.ColorMin)) * rateG + XMVectorGetX(desc.ColorMin) * (1 - rateG);
+		float colB = (XMVectorGetX(desc.ColorMax) - XMVectorGetX(desc.ColorMin)) * rateB + XMVectorGetX(desc.ColorMin) * (1 - rateB);
+		float colA = (XMVectorGetX(desc.ColorMax) - XMVectorGetX(desc.ColorMin)) * rateA + XMVectorGetX(desc.ColorMin) * (1 - rateA);
+		pParticle[i].Col = XMVectorSet(colR, colG, colB, colA);
+
+		rate = (float)(rand() % 1000) / 1000.0f;
+		pParticle[i].Size = (desc.SizeMax - desc.SizeMin) * rate + desc.SizeMin * (1 - rate);
+
 		break;
 	}
 
 	//パーティクルの動作
 	for (int i = 0; i < vnPARTICLE_MAX; i++)
 	{
-		if (pParticle[i].life <= 0.0f) continue;	//放出中は対象外
+		if (pParticle[i].Life <= 0.0f) continue;	//放出中は対象外
 
-		pParticle[i].pos = XMVectorAdd(pParticle[i].pos, pParticle[i].vel);
-		pParticle[i].life -= 1.0f;
+		pParticle[i].Pos = XMVectorAdd(pParticle[i].Pos, pParticle[i].Vel);
+		pParticle[i].Life -= 1.0f;
 	}
 }
 
@@ -311,6 +338,7 @@ void vnEmitter::setVertexPosition()
 {
 #ifdef _DEBUG
 	//4頂点をビルボードにする
+	IndexNum = 0;
 
 	//カメラのビューマトリクスを取得
 	XMMATRIX mBillboard = *vnCamera::getView();
@@ -327,13 +355,15 @@ void vnEmitter::setVertexPosition()
 	int index = 0;
 	for (int i = 0; i < vnPARTICLE_MAX; i++)
 	{
-		if (pParticle[i].life <= 0.0f) continue;
+		if (pParticle[i].Life <= 0.0f) continue;
+
+		float overLifeTime = pParticle[i].Life / pParticle[i].LifeMax;
 
 		XMVECTOR v[4];	//基本座標
-		v[0] = XMVectorSet(-1.0f,  1.0f, 0.0f, 0.0f);
-		v[1] = XMVectorSet( 1.0f,  1.0f, 0.0f, 0.0f);
-		v[2] = XMVectorSet(-1.0f, -1.0f, 0.0f, 0.0f);
-		v[3] = XMVectorSet( 1.0f, -1.0f, 0.0f, 0.0f);
+		v[0] = XMVectorSet(-pParticle[i].Size,  pParticle[i].Size, 0.0f, 0.0f);
+		v[1] = XMVectorSet( pParticle[i].Size,  pParticle[i].Size, 0.0f, 0.0f);
+		v[2] = XMVectorSet(-pParticle[i].Size, -pParticle[i].Size, 0.0f, 0.0f);
+		v[3] = XMVectorSet( pParticle[i].Size, -pParticle[i].Size, 0.0f, 0.0f);
 
 		//基本座標（BasePos）にビルボードマトリクスを乗算
 		for (int j = 0; j < 4; j++)
@@ -341,12 +371,17 @@ void vnEmitter::setVertexPosition()
 			v[j] = XMVector3TransformNormal(v[j], mBillboard);
 
 			//パーティクルの位置に変換
-			v[j] = XMVectorAdd(v[j], pParticle[i].pos);
+			v[j] = XMVectorAdd(v[j], pParticle[i].Pos);
 
 			//描画用頂点に設定
 			vtx[i * 4 + j].x = XMVectorGetX(v[j]);
 			vtx[i * 4 + j].y = XMVectorGetY(v[j]);
 			vtx[i * 4 + j].z = XMVectorGetZ(v[j]);
+
+			vtx[i * 4 + j].r = XMVectorGetX(pParticle[i].Col);
+			vtx[i * 4 + j].g = XMVectorGetY(pParticle[i].Col);
+			vtx[i * 4 + j].b = XMVectorGetZ(pParticle[i].Col);
+			vtx[i * 4 + j].a = XMVectorGetW(pParticle[i].Col * overLifeTime);
 		}
 
 		//インデックスを設定
@@ -356,12 +391,12 @@ void vnEmitter::setVertexPosition()
 
 		IndexNum += 6;
 
-		vnDebugDraw::Line(&v[0], &v[1]);
-		vnDebugDraw::Line(&v[1], &v[3]);
-		vnDebugDraw::Line(&v[3], &v[2]);
-		vnDebugDraw::Line(&v[2], &v[0]);
+		//vnDebugDraw::Line(&v[0], &v[1]);
+		//vnDebugDraw::Line(&v[1], &v[3]);
+		//vnDebugDraw::Line(&v[3], &v[2]);
+		//vnDebugDraw::Line(&v[2], &v[0]);
 
-		vnDebugDraw::Line(&pParticle[i].pos, &Position, 0xff000000);
+		//vnDebugDraw::Line(&pParticle[i].pos, &Position, 0xff000000);
 	}
 #endif
 }
@@ -402,8 +437,9 @@ void vnEmitter::render()
 	XMStoreFloat4(&pConstBuffer->Diffuse, Diffuse);
 	XMStoreFloat4(&pConstBuffer->Ambient, Ambient);
 	XMStoreFloat4(&pConstBuffer->Specular, Specular);
+	XMStoreFloat4(&pConstBuffer->TilingOffset, TillingOffset);
 
-	vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_T_NL);
+	vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_ZOff_T_NL);
 
 	vnDirect3D::getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	vnDirect3D::getCommandList()->SetDescriptorHeaps(1, &basicDescHeap);

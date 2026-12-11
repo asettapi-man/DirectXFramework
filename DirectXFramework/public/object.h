@@ -48,13 +48,19 @@ protected:
 	//半透明の有無
 	bool transparent;
 
+	//深度書き込みの有効/無効
+	bool zwrite;
+
 	//静的共通データ
 	static D3D12_INPUT_ELEMENT_DESC inputElementDescs[];	//頂点要素
 	static ID3D12PipelineState		*pPipelineState;		//パイプラインステート
 	static ID3D12PipelineState		*pPipelineState_NL;		//パイプラインステート（ライティング無し）
 	static ID3D12PipelineState		*pPipelineState_T;		//パイプラインステート（半透明有り）
 	static ID3D12PipelineState      *pPipelineState_T_NL;	//パイプラインステート（半透明有り・ライティング無し）
-
+	static ID3D12PipelineState		*pPipelineState_ZOff;		//パーティクル用パイプラインステート
+	static ID3D12PipelineState		*pPipelineState_ZOff_NL;	//パーティクル用パイプラインステート（ライティング無し）
+	static ID3D12PipelineState		*pPipelineState_ZOff_T;		//パーティクル用パイプラインステート（半透明有り）
+	static ID3D12PipelineState		*pPipelineState_ZOff_T_NL;	//パーティクル用パイプラインステート（半透明有り・ライティング無し）
 	//コンスタントバッファ構造体
 	struct stConstantBuffer
 	{
@@ -180,6 +186,12 @@ public:
 
 	//半透明設定状態の取得
 	bool getTransparent();
+	
+	//深度書き込みの有効/無効の設定
+	void setZWrite(bool flag);
+
+	//深度書き込みの有効/無効の取得
+	bool getZWrite();
 
 	//親オブジェクトの設定
 	void setParent(vnObject* pObj);

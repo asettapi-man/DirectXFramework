@@ -17,10 +17,14 @@ D3D12_INPUT_ELEMENT_DESC vnObject::inputElementDescs[]
 	{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 };
 //パイプラインステート
-ID3D12PipelineState* vnObject::pPipelineState = NULL;
-ID3D12PipelineState* vnObject::pPipelineState_NL = NULL;
-ID3D12PipelineState* vnObject::pPipelineState_T = NULL;
-ID3D12PipelineState* vnObject::pPipelineState_T_NL = NULL;
+ID3D12PipelineState* vnObject::pPipelineState			= NULL;
+ID3D12PipelineState* vnObject::pPipelineState_NL		= NULL;
+ID3D12PipelineState* vnObject::pPipelineState_T			= NULL;
+ID3D12PipelineState* vnObject::pPipelineState_T_NL		= NULL;
+ID3D12PipelineState* vnObject::pPipelineState_ZOff		= NULL;		
+ID3D12PipelineState* vnObject::pPipelineState_ZOff_NL	= NULL;	
+ID3D12PipelineState* vnObject::pPipelineState_ZOff_T	= NULL;	
+ID3D12PipelineState* vnObject::pPipelineState_ZOff_T_NL = NULL;
 
 //静的共通データ初期化
 bool vnObject::initializeCommon()
@@ -115,6 +119,47 @@ bool vnObject::initializeCommon()
 	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_T_NL));
 	pPipelineState_NL->SetName(L"vnObject::pPipelineState_T_NL");
 
+	//パーティクル用
+	psoDesc.BlendState.RenderTarget[0].BlendEnable = false;
+	psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+
+	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
+	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
+	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
+	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
+
+	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff));
+	pPipelineState_ZOff->SetName(L"vnObject::pPipelineState_ZOff");
+
+	//ライティング無し
+	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+
+	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_NL));
+	pPipelineState_ZOff_NL->SetName(L"vnObject::pPipelineState_ZOff_NL");
+
+	//半透明有り
+	psoDesc.BlendState.RenderTarget[0].BlendEnable = true;
+
+	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
+	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
+	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
+	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
+	
+	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_T));
+	pPipelineState_ZOff_T->SetName(L"vnObject::pPipelineState_ZOff_T");
+
+	//半透明有り・ライティング無し
+	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+
+	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_T_NL));
+	pPipelineState_ZOff_T_NL->SetName(L"vnObject::pPipelineState_ZOff_T_NL");
+
 	return true;
 }
 
@@ -125,6 +170,11 @@ void vnObject::terminateCommon()
 	SAFE_RELEASE(pPipelineState_NL);
 	SAFE_RELEASE(pPipelineState_T);
 	SAFE_RELEASE(pPipelineState_T_NL);
+
+	SAFE_RELEASE(pPipelineState_ZOff);
+	SAFE_RELEASE(pPipelineState_ZOff_NL);
+	SAFE_RELEASE(pPipelineState_ZOff_T);
+	SAFE_RELEASE(pPipelineState_ZOff_T_NL);
 }
 
 
@@ -144,6 +194,7 @@ vnObject::vnObject()
 
 	lighting = true;
 	transparent = false;
+	zwrite = true;
 
 	pParent = NULL;
 }
@@ -457,6 +508,16 @@ void vnObject::setTransparent(bool flag)
 bool vnObject::getTransparent()
 {
 	return transparent;
+}
+
+void vnObject::setZWrite(bool flag)
+{
+	zwrite = flag;
+}
+
+bool vnObject::getZWrite()
+{
+	return zwrite;
 }
 
 //親オブジェクトの設定
