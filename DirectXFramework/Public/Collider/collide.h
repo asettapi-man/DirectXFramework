@@ -65,8 +65,9 @@ namespace vnCollide
 	/// <param name="hit">[out] 衝突座標を格納するアドレス</param>
 	/// <param name="line">[in] 直線の情報</param>
 	/// <param name="plane">[in] 平面の情報</param>
+	/// <param name="length>[in] 直線の長さ</param>
 	/// <returns>true = 衝突している, false = 衝突していない</returns>
-	bool isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plane);
+	bool isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plane, float length);
 
 	/// <summary>
 	/// 直線と三角形の交点を調べる
@@ -74,8 +75,9 @@ namespace vnCollide
 	/// <param name="hit">[out] 衝突座標を格納するアドレス</param>
 	/// <param name="line">[in] 直線の情報</param>
 	/// <param name="plane">[in] 三角形の情報</param>
+	/// <param name="length>[in] 直線の長さ</param>
 	/// <returns>true = 衝突している, false = 衝突していない</returns>
-	bool isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* tri);
+	bool isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* tri, float length);
 
 	/// <summary>
 	/// 直線と球の交点を調べる

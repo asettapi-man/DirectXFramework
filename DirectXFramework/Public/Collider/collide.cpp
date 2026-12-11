@@ -57,7 +57,7 @@ void vnCollide::closesPoint(XMVECTOR* ret, const stLine* line, const XMVECTOR* p
 }
 
 //直線と平面の交点を調べる
-bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plane)
+bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plane, float length)
 {
 	float s, d;
 	XMVECTOR vS = XMVector3Dot(plane->Normal, line->Pos);
@@ -73,16 +73,18 @@ bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stPlane* plan
 
 	float t = s / (s - d);	//傾き
 
+	if (t < 0.0f || t > length) return false;
+
 	*hit = line->Pos + line->Dir * t;
 
 	return true;
 }
 
 //直線と三角形の交点を調べる
-bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* tri)
+bool vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stTriangle* tri, float length)
 {
 	//平面と平行であればfalse
-	if (!vnCollide::isCollide(hit, line, &tri->plane)) return false;
+	if (!vnCollide::isCollide(hit, line, &tri->plane, length)) return false;
 
 	//衝突判定
 	//三角形の辺のベクトル作成

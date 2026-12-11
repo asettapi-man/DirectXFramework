@@ -40,7 +40,7 @@ private:
 	//線分と地形（三角形群）の衝突を調べる関数
 	//return : -1 衝突無し
 	//0以上 : メッシュ番号
-	int isCollideMesh(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos, XMVECTOR* lineDir, float length);
+	int isCollideMesh(XMVECTOR* out, XMVECTOR* nor, vnCollide::stLine* line, float length);
 
 	void DebugLineCollide();
 

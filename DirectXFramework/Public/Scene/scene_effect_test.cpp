@@ -4,7 +4,20 @@
 //‰Šú‰»ŠÖ”
 bool SceneEffectTest::initialize()
 {
-	pEmitter = new vnEmitter();
+	XMVECTOR colorMin = XMVectorZero();
+	XMVECTOR colorMax = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
+
+	stDesc desc{
+		L"data/image/particle/particle001.png",
+		50.0f,
+		80.0f,
+		colorMin,
+		colorMax,
+		0.1f,
+		1.0f
+	};
+
+	pEmitter = new vnEmitter(&desc);
 
 	registerObject(pEmitter);
 
