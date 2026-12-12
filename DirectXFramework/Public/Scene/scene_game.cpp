@@ -208,7 +208,43 @@ void SceneMainGame::terminate()
 //処理関数
 void SceneMainGame::execute()
 {
-	player->Execute(TimeManager::GetDeltaTime(), theta);
+	PlayerInput input = {0.0f, 0.0f, false, false, false};	//プレイヤー入力情報
+
+	//スプリント入力処理
+	if (vnKeyboard::on(DIK_LSHIFT))
+	{
+		input.isSprint = true;
+	}
+
+	//移動入力処理
+	if (vnKeyboard::on(DIK_W))
+	{
+		input.moveZ = 1.0f;
+		input.isMoving = true;	//移動中
+	}
+	if (vnKeyboard::on(DIK_S))
+	{
+		input.moveZ = -1.0f;
+		input.isMoving = true;	//移動中
+	}
+	if (vnKeyboard::on(DIK_D))
+	{
+		input.moveX = 1.0f;
+		input.isMoving = true;	//移動中
+	}
+	if (vnKeyboard::on(DIK_A))
+	{
+		input.moveX = -1.0f;
+		input.isMoving = true;	//移動中
+	}
+
+	//ジャンプ入力処理
+	if (vnKeyboard::trg(DIK_SPACE))
+	{
+		input.isJump = true;
+	}
+
+	player->Execute(TimeManager::GetDeltaTime(), theta, input);
 	inventoryUI->Execute(uiIdx);
 
 	//pShadow->setPosition(player->getModel()->getPosition());	//影の座標をプレイヤーの座標に合わせる
@@ -378,6 +414,8 @@ void SceneMainGame::execute()
 		}
 	}
 
+	bool test = player->CheckPlayerCollision(anchor->GetAABB());
+
 	vnDebugDraw::Grid();
 	vnDebugDraw::Axis();
 
@@ -503,6 +541,8 @@ void SceneMainGame::execute()
 					targetMat->GetForce()
 				);
 			}
+
+			vnFont::print(10.0f, 400.0f, L"test : %s", test ? L"true" : L"false");
 
 			for (std::size_t i = 0; i < materials.size(); i++)
 			{

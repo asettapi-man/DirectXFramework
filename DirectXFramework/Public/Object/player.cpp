@@ -58,49 +58,39 @@ void Player::Initialize()
 /// 継続処理
 /// </summary>
 /// <param name="deltaTime">1フレームの処理にかかった時間</param>
-/// <param name="theta">角度θ</param>
-void Player::Execute(double deltaTime, float theta)
+/// <param name="cameraYaw">カメラの横回転</param>
+/// <param name="input">プレイヤーの入力情報</param>
+void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input)
 {
-	bool isMovingForPlayer = false;	//移動フラグ
-
 	//移動方向を示す方向ベクトル
 	vMove = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 	speedDown = (std::max)(0.5f, 1.0f - (inventory.GetTotalWeight() / inventory.GetMaxWeight()) * 0.5f);
-	float movement = 5.0f * speedDown * deltaTime;	//移動量
+	float movement = moveSpeed * speedDown * deltaTime;	//移動量
 
-	//ダッシュ処理
-	if (vnKeyboard::on(DIK_LSHIFT))
+	//スプリント処理
+	if (input.isSprint)
 	{
-		movement = 10.0f * speedDown * deltaTime;
+		movement = moveSpeed * 2 * speedDown * deltaTime;
 	}
 
 	//移動処理
-	if (vnKeyboard::on(DIK_W))
+	if (input.moveZ > 0.0f || input.moveZ < 0.0f)
 	{
-		vMove = XMVectorSetZ(vMove, movement);
-		isMovingForPlayer = true;	//移動中
+		//左右に移動
+		vMove = XMVectorSetZ(vMove, movement * input.moveZ);
 	}
-	if (vnKeyboard::on(DIK_S))
+
+	if (input.moveX > 0.0f || input.moveX < 0.0f)
 	{
-		vMove = XMVectorSetZ(vMove, -movement);
-		isMovingForPlayer = true;	//移動中
-	}
-	if (vnKeyboard::on(DIK_D))
-	{
-		vMove = XMVectorSetX(vMove, movement);
-		isMovingForPlayer = true;	//移動中
-	}
-	if (vnKeyboard::on(DIK_A))
-	{
-		vMove = XMVectorSetX(vMove, -movement);
-		isMovingForPlayer = true;	//移動中
+		vMove = XMVectorSetX(vMove, movement * input.moveX);
 	}
 
 	//ジャンプ処理
-	if (vnKeyboard::trg(DIK_SPACE) && !isJump)
+	isJump = input.isJump;
+
+	if (isJump)
 	{
 		//pJumpSE->play();
-		isJump = true;	//ジャンプ中はジャンプできない
 		velocity = XMVectorSet(0.0f, jumpForce, 0.0f, 0.0f);
 	}
 
@@ -114,8 +104,8 @@ void Player::Execute(double deltaTime, float theta)
 		isJump = true;
 	}
 
-	//プレイヤーの移動ベクトル（vMove）をカメラの角度（theta）に応じて回転
-	XMMATRIX mrotate = XMMatrixRotationY(theta);
+	//プレイヤーの移動ベクトル（vMove）をカメラの角度（cameraYaw）に応じて回転
+	XMMATRIX mrotate = XMMatrixRotationY(cameraYaw);
 
 	//移動ベクトルに回転マトリクスを適用
 	vMove = XMVector3TransformNormal(vMove, mrotate);
@@ -124,7 +114,7 @@ void Player::Execute(double deltaTime, float theta)
 	model->addPosition(&vMove);
 
 	//プレイヤーの角度を進行方向に向ける
-	if (isMovingForPlayer)
+	if (input.isMoving)
 	{
 		float movePX = XMVectorGetX(vMove);	//進行方向ベクトルのX成分
 		float movePZ = XMVectorGetZ(vMove);	//進行方向ベクトルのZ成分
@@ -175,6 +165,7 @@ void Player::Execute(double deltaTime, float theta)
 		velocity = XMVectorZero();
 		isJump = false;	//地面に着地したらジャンプ可能
 	}
+
 #ifdef _DEBUG
 
 #endif // DEBUG

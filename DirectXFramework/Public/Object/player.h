@@ -4,6 +4,15 @@
 #include "../../Public/Collider/AABB.h"
 #include "../../Public/inventory.h"
 
+struct PlayerInput
+{
+	float moveX;				//x方向の移動量
+	float moveZ;				//z方向の移動量
+	bool  isMoving;				//移動フラグ
+	bool  isSprint;				//スプリントフラグ
+	bool  isJump;				//ジャンプフラグ
+};
+
 class Player
 {
 private:
@@ -33,6 +42,7 @@ private:
 
 	XMFLOAT3 playerPos;	//プレイヤーの座標
 
+	float moveSpeed = 5.0f;	//移動速度
 	float jumpForce = 0.3f;	//ジャンプ力
 	float speedDown;		//重量による移動速度低下量
 
@@ -53,11 +63,11 @@ public:
 	Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxColliderCenter, const XMFLOAT3& boxColliderExtents);	//コンストラクタ
 	~Player();																												//デストラクタ
 
-	void Initialize();									//初期化
-	void Execute(double deltaTime, float theta);		//継続処理
-	void Render();										//描画処理
+	void Initialize();																//初期化
+	void Execute(double deltaTime, float cameraYaw, const PlayerInput& input);		//継続処理
+	void Render();																	//描画処理
 
 	bool AddMaterial(Material* material);				//資材をインベントリ追加する
 
-	bool CheckPlayerCollision(AABB& c);	//AABBコライダーの衝突判定
+	bool CheckPlayerCollision(AABB& c);					//AABBコライダーの衝突判定
 };

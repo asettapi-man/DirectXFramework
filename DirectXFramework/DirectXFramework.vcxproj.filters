@@ -191,6 +191,9 @@
     <ClCompile Include="Public\anchor.cpp">
       <Filter>Public</Filter>
     </ClCompile>
+    <ClCompile Include="Public\Collider\penetration_resolution.cpp">
+      <Filter>Public\Collider</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework\camera.h">
@@ -363,6 +366,9 @@
     </ClInclude>
     <ClInclude Include="Public\anchor.h">
       <Filter>Public</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Collider\penetration_resolution.h">
+      <Filter>Public\Collider</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -148,6 +148,7 @@
     <ClCompile Include="public\Collider\AABB.cpp" />
     <ClCompile Include="Public\Collider\collide.cpp" />
     <ClCompile Include="public\Collider\OBB.cpp" />
+    <ClCompile Include="Public\Collider\penetration_resolution.cpp" />
     <ClCompile Include="public\inventory.cpp" />
     <ClCompile Include="Public\material.cpp" />
     <ClCompile Include="public\model.cpp" />
@@ -204,6 +205,7 @@
     <ClInclude Include="public\Collider\AABB.h" />
     <ClInclude Include="Public\Collider\collide.h" />
     <ClInclude Include="public\Collider\OBB.h" />
+    <ClInclude Include="Public\Collider\penetration_resolution.h" />
     <ClInclude Include="Public\connectable_object.h" />
     <ClInclude Include="public\inventory.h" />
     <ClInclude Include="Public\material.h" />
