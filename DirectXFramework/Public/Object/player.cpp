@@ -192,10 +192,14 @@ void Player::Render()
 /// <returns>追加出来たらtrueを返す</returns>
 bool Player::AddMaterial(Material* material)
 {
-	if (!inventory.CanAdd(material)) return false;	//重量オーバーなら処理終了
-
-	inventory.SetMaterial(material);	//インベントリに資材追加
-	return true;
+	//インベントリに資材追加可能か調べる
+	if (inventory.CanAdd(material))
+	{
+		inventory.SetMaterial(material);
+		return true;
+	}
+	
+	return false;
 }
 
 /// <summary>

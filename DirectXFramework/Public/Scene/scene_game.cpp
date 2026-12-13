@@ -383,13 +383,14 @@ void SceneMainGame::execute()
 					targetMat->SetMaterialState(MaterialState::HOLD);
 				}
 			}
-		}
 
-		if (vnKeyboard::trg(DIK_E))
-		{
-			//Eキー押下でインベントリに資材追加
-			isAddMaterial = player->AddMaterial(targetMat);
-			if (isAddMaterial) DeleteMaterialData(targetMat);
+			if (vnKeyboard::trg(DIK_E))
+			{
+				//Eキー押下でインベントリに資材追加
+				isAddMaterial = player->AddMaterial(targetMat);
+				if (isAddMaterial) DeleteMaterialData(targetMat);
+				if (materials.empty()) break;	//シーン上に資材が無いなら処理終了
+			}
 		}
 
 		materials[i]->Execute(TimeManager::GetDeltaTime(), holdPos);

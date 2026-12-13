@@ -17,7 +17,8 @@
 bool Inventory::CanAdd(Material* material) const
 {
 	//重さが最大重量を越えていないか確認
-	return GetTotalWeight() + material->GetItemData().weight < MAXWEIGHT;
+	float total = GetTotalWeight() + material->GetItemData().weight;
+	return total < MAXWEIGHT;
 }
 
 /// <summary>
@@ -43,11 +44,7 @@ float Inventory::GetTotalWeight() const
 /// <param name="material">追加する資材クラス</param>
 void Inventory::SetMaterial(Material* material)
 {
-	//追加可能？
-	if (CanAdd(material))
-	{
-		inventory.push_back(material);	//データを配列に追加
-	}
+	inventory.push_back(material);	//データを配列に追加
 }
 
 /// <summary>
