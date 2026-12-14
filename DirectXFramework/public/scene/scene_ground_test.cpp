@@ -451,7 +451,7 @@ bool SceneGroundTest::isCollide(XMVECTOR* out, XMVECTOR* nor, XMVECTOR* linePos,
 		vtx2 = XMVector3TransformCoord(vtx2, world);
 
 		//平面（三角形）の情報
-		tri.fromPoints(&vtx0, &vtx2, &vtx1);
+		tri.fromPoints(&vtx0, &vtx1, &vtx2);
 
 		XMVECTOR hit;
 
