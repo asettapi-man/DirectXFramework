@@ -41,6 +41,29 @@ bool SceneFieldTest::initialize()
 	pBillboard->setPositionY(5.0f);	//NPCの頭上に配置
 	pBillboard->setParent(pNPC);	//ビルボードの親をNPCに設定
 
+	XMVECTOR colorMin = XMVectorZero();
+	XMVECTOR colorMax = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
+
+	vnEmitter::stDesc desc = {
+		L"data/image/particle/6b7e0d35b6d5613d.png",
+		100.0f,
+		50.0f,
+		80.0f,
+		false,
+		false,
+		false,
+		colorMin,
+		colorMax,
+		0.1f,
+		1.0f
+	};
+
+	pEmitter = new vnEmitter(&desc);
+	pEmitter->setParent(pPlayer);
+
+	pNPCEmitter = new vnEmitter(&desc);
+	pNPCEmitter->setParent(pNPC);
+
 	for (int i = 0; i < FENCE_NUM; i++)
 	{
 		pFence[i] = new vnModel(L"data/model/", L"fence.vnm");	//フェンス
@@ -61,6 +84,7 @@ bool SceneFieldTest::initialize()
 	registerObject(pNPC);
 	registerObject(pGround);
 	registerObject(pSky);
+	
 	for (int i = 0; i < FENCE_NUM; i++)
 	{
 		registerObject(pFence[i]);
@@ -70,9 +94,10 @@ bool SceneFieldTest::initialize()
 	registerObject(pFan);
 	registerObject(pShadow);
 	registerObject(pBillboard);
+	registerObject(pEmitter);
+	registerObject(pNPCEmitter);
 
 	//== 初期化 ==
-
 	radius = 10.0f;	//半径
 	theta = 0.0f;	//角度θ
 	phi = 0.0f;		//角度φ
@@ -101,6 +126,8 @@ void SceneFieldTest::terminate()
 	deleteObject(pFan);
 	deleteObject(pShadow);
 	deleteObject(pBillboard);
+	deleteObject(pEmitter);
+	deleteObject(pNPCEmitter);
 }
 
 //処理関数
@@ -233,6 +260,8 @@ void SceneFieldTest::execute()
 		pPlayer->setRotationY(ry);	//プレイヤーのY軸の回転角度を更新
 	}
 
+	pEmitter->setEmit(isMovingForPlayer);
+
 	//NPCの角度を進行方向に向ける
 	if (isMovingForNPC)
 	{
@@ -310,11 +339,13 @@ void SceneFieldTest::execute()
 		pBillboard->setRenderEnable(true);
 		//pBillboard->setPosition(pNPC->getPosition());
 		//pBillboard->setPositionY(5.0f);	//NPCの頭上に配置
+		pNPCEmitter->setEmit(true);
 	}
 	else
 	{
 		isInFan = false;
 		pBillboard->setRenderEnable(false);
+		pNPCEmitter->setEmit(false);
 	}
 
 
@@ -489,6 +520,9 @@ void SceneFieldTest::render()
 	//{
 	//	pFence[i]->render();
 	//}
+
+	pEmitter->render();
+	pNPCEmitter->render();
 
 	vnScene::render();
 }

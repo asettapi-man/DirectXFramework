@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../effect.h"
+
 #define FENCE_NUM (32) //フェンスの数
 #define FENCE_RADIUS (37.5)	//フェンスを配置する演習の背景
 #define FIELD_RADIUS (FENCE_RADIUS - 1.0f)	//移動可能半径
@@ -21,6 +23,9 @@ private:
 	vnModel* pFence[FENCE_NUM];	//フェンスオブジェクト
 
 	vnBillboard* pBillboard;	//ビルボードオブジェクト
+
+	vnEmitter* pEmitter;	//エミッター
+	vnEmitter* pNPCEmitter;	//敵のエミッター
 
 	//極座標の情報
 	float radius;	//半径

@@ -269,6 +269,8 @@ vnEmitter::vnEmitter(stDesc* pDesc)
 
 	desc = *pDesc;
 
+	emit = true;
+
 	setTransparent(true);
 
 	setLighting(false);
@@ -289,13 +291,19 @@ vnEmitter::~vnEmitter()
 
 void vnEmitter::execute()
 {
+	XMVECTOR world;
+	getWorldPosition(&world);
+
 	//パーティクルの放出
+	float currentEmission = 0;	//放出数
 	for (int i = 0; i < vnPARTICLE_MAX; i++)
 	{
+		if (!emit) break;
+
 		if (pParticle[i].Life > 0.0f) continue;	//放出中は対象外
 
 		//放出の初期設定
-		pParticle[i].Pos = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+		pParticle[i].Pos = world;
 		pParticle[i].Vel = XMVectorSet(
 			(float)(rand() % 2000) / 1000.0f - 1.0f,	//-1 ~ 1
 			(float)(rand() % 1000) / 1000.0f,			//-1 ~ 1
@@ -321,7 +329,9 @@ void vnEmitter::execute()
 		rate = (float)(rand() % 1000) / 1000.0f;
 		pParticle[i].Size = (desc.SizeMax - desc.SizeMin) * rate + desc.SizeMin * (1 - rate);
 
-		break;
+		currentEmission++;
+
+		if (currentEmission > desc.Emission) break;
 	}
 
 	//パーティクルの動作
@@ -449,4 +459,14 @@ void vnEmitter::render()
 	
 	vnDirect3D::getCommandList()->DrawIndexedInstanced(IndexNum, 1, 0, 0, 0);
 #endif
+}
+
+void vnEmitter::setEmit(bool flag)
+{
+	emit = flag;
+}
+
+bool vnEmitter::getEmit()
+{
+	return emit;
 }

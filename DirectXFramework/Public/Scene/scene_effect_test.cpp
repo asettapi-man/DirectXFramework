@@ -7,10 +7,14 @@ bool SceneEffectTest::initialize()
 	XMVECTOR colorMin = XMVectorZero();
 	XMVECTOR colorMax = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
 
-	stDesc desc{
-		L"data/image/particle/particle001.png",
+	vnEmitter::stDesc desc{
+		L"data/image/particle/particle004.png",
+		1.0f,
 		50.0f,
 		80.0f,
+		false,
+		false,
+		false,
 		colorMin,
 		colorMax,
 		0.1f,

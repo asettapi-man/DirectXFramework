@@ -18,24 +18,35 @@ public:
 	float    LifeMax;		//寿命の初期値
 };
 
-struct stDesc
-{
-	WCHAR texture_file[128];	//ファイル名
-	float LifeMin;				//寿命の最小値
-	float LifeMax;				//寿命の最大値
-	XMVECTOR ColorMin;			//色の最小値
-	XMVECTOR ColorMax;			//色の最大値
-	float SizeMin;				//サイズの最小値
-	float SizeMax;				//サイズの最大値
-};
-
 //エミッター
 class vnEmitter : public vnObject
 {
+public:
+	struct stDesc
+	{
+		WCHAR texture_file[128];	//ファイル名
+
+		float Emission;				//放出数（個/秒）
+
+		float LifeMin;				//寿命の最小値
+		float LifeMax;				//寿命の最大値
+
+		bool enableColorOverLifetime;
+		bool enableAlphaOverLifetime;
+		bool enableSizeOverLifetime;
+
+		XMVECTOR ColorMin;			//色の最小値
+		XMVECTOR ColorMax;			//色の最大値
+		float SizeMin;				//サイズの最小値
+		float SizeMax;				//サイズの最大値
+	};
+
 private:
 	vnParticle* pParticle;	//パーティクル配列
 
 	stDesc desc;
+
+	bool emit;	//パーティクル放出フラグ
 
 	//頂点データ
 	vnVertex3D* vtx;
@@ -77,4 +88,8 @@ public:
 	virtual void execute();
 
 	virtual void render();
+
+	void setEmit(bool flag);
+
+	bool getEmit();
 };
