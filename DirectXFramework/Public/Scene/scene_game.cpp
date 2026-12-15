@@ -41,9 +41,9 @@ bool SceneMainGame::initialize()
 
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
-		vnModel* model = new vnModel(L"data/model/Island/MiningIsland/", L"MiningIsland.vnm");
+		vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");
 		islands.push_back(model);
-		islands[i]->setPosition(50.0f * i, 0.0f, 0.0f);
+		islands[i]->setPosition(50.0f * i, 50.0f, -20.0f);
 	}
 
 	for (int i = 0; i < INITMATERIALCOUNT; i++)
@@ -415,6 +415,35 @@ void SceneMainGame::execute()
 		}
 	}
 
+	//島とプレイヤーの当たり判定
+	vnCollide::stLine line;
+	line.Pos = *player->GetModel()->getPosition();
+	line.Pos += XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);
+	line.Dir = player->GetvMove();
+	float length = XMVectorGetX(player->GetvMove());
+
+	XMVECTOR lineEndPos = line.Pos + line.Dir * length;
+	vnDebugDraw::Line(&line.Pos, &lineEndPos, 0xff00ff00);
+
+	XMVECTOR out, nor;	//出力用
+	bool ret = false;
+	for (int i = 0; i < ISLANDCOUNT; i++)
+	{
+		ret = vnCollide::isCollideModel(&out, &nor, islands[i], &line, length);
+
+		if (!ret) continue;
+
+		XMVECTOR vMove = player->GetvMove();
+		XMVECTOR vZero = XMVectorZero();
+
+		//2つのベクトルが等しくないか調べる
+		if (XMVector3NotEqual(vMove, vZero))
+		{
+			vMove = vMove - XMVector3Dot(vMove, nor) * nor;
+			player->SetvMove(vMove);
+		}
+	}
+
 	bool test = player->CheckPlayerCollision(anchor->GetAABB());
 
 	vnDebugDraw::Grid();
@@ -446,6 +475,20 @@ void SceneMainGame::execute()
 		{
 
 #ifdef _DEBUG
+			if (vnKeyboard::on(DIK_LSHIFT))
+			{
+				player->GetModel()->addPositionY(1.0f);
+			}
+			if (vnKeyboard::on(DIK_LCONTROL))
+			{
+				player->GetModel()->addPositionY(-1.0f);
+			}
+
+			if (vnKeyboard::trg(DIK_G))
+			{
+				//重力フラグの設定変更
+				player->SetIsGravity(!player->GetIsGravity());
+			}
 
 			// == パラメーター表示（デバッグ用）
 			vnFont::print(10.0f, 0.0f, L"player_vMove : %.3f, %.3f, %.3f",
@@ -465,24 +508,6 @@ void SceneMainGame::execute()
 				player->GetModel()->getPositionY(),
 				player->GetModel()->getPositionZ()
 			);
-
-			/*vnFont::print(10.0f, 50.0f, L"PlayerRotY: %.3f",
-				player->getModel()->getRotationY()		//y軸の回転角度
-			);
-
-			BoundingBox& playerBox = player->getModel()->getAABBCollider().getBoundingBox();
-			vnFont::print(10.0f, 70.0f, L"PlayerCollider: %.3f, %.3f, %.3f",
-				playerBox.Center.x,	//AABBの中心座標X
-				playerBox.Center.y,	//AABBの中心座標Y
-				playerBox.Center.z	//AABBの中心座標Z
-			);*/
-
-			/*BoundingBox& goalPos = pCheckerFlag->getAABBCollider().getBoundingBox();
-			vnFont::print(10.0f, 170.0f, L"pCheckFlagColliderPos : %.3f, %.3f, %.3f",
-				goalPos.Center.x,
-				goalPos.Center.y,
-				goalPos.Center.z
-			);*/
 
 			vnFont::print(10.0f, 60.0f, L"Camera_Pos : %.3f, %.3f, %.3f",
 				vnCamera::getPositionX(),
@@ -545,6 +570,8 @@ void SceneMainGame::execute()
 
 			vnFont::print(10.0f, 400.0f, L"test : %s", test ? L"true" : L"false");
 
+			vnFont::print(10.0f, 420.0f, L"player_isGravity : %s", player->GetIsGravity() ? L"true" : L"false");
+
 			for (std::size_t i = 0; i < materials.size(); i++)
 			{
 				vnFont::print(400.0f, i * 20.0f, L"materials %d : %.3f, %.3f, %.3f",
@@ -600,6 +627,11 @@ void SceneMainGame::render()
 	}
 
 #ifdef _DEBUG
+	for (int i = 0; i < ISLANDCOUNT; i++)
+	{
+		vnCollide::DebugLineCollide(islands[i]);
+	}
+
 	for (std::size_t i = 0; i < materials.size(); i++)
 	{
 		materials[i]->Render();	//当たり判定の枠組み表示

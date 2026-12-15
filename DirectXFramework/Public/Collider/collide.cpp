@@ -165,3 +165,131 @@ int vnCollide::isCollide(XMVECTOR* hit, const stLine* line, const stSphere* sphe
 	}
 	return ret;
 }
+
+bool vnCollide::isCollideModel(XMVECTOR* out, XMVECTOR* nor, vnModel* model, const stLine* line, float length)
+{
+	bool result = false;	//return用変数
+
+	//地面のモデルから三角形を取り出す
+	//頂点配列の数
+	int vtxNum = model->getVertexNum();
+
+	//インデックス配列の数
+	int idxNum = model->getIndexNum();
+
+	//頂点配列
+	vnVertex3D* vtx = model->getVertex();
+
+	//インデックス配列
+	LPWORD idx = model->getIndex();
+
+	XMMATRIX world = *model->getWorld();
+
+	//三角形の情報
+	vnCollide::stTriangle tri;
+
+	for (int i = 0; i < idxNum; i += 3)
+	{
+		//各３頂点番号を取得
+		int idx0 = idx[i + 0];
+		int idx1 = idx[i + 1];
+		int idx2 = idx[i + 2];
+
+		//各３頂点の位置を取得
+		XMVECTOR vtx0 = XMVectorSet(
+			vtx[idx0].x,
+			vtx[idx0].y,
+			vtx[idx0].z,
+			0.0f
+		);	//vertex0
+
+		XMVECTOR vtx1 = XMVectorSet(
+			vtx[idx1].x,
+			vtx[idx1].y,
+			vtx[idx1].z,
+			0.0f
+		);	//vertex1
+
+		XMVECTOR vtx2 = XMVectorSet(
+			vtx[idx2].x,
+			vtx[idx2].y,
+			vtx[idx2].z,
+			0.0f
+		);	//vertex2
+
+		//ワールド座標に変換
+		vtx0 = XMVector3TransformCoord(vtx0, world);
+		vtx1 = XMVector3TransformCoord(vtx1, world);
+		vtx2 = XMVector3TransformCoord(vtx2, world);
+
+		//平面（三角形）の情報
+		tri.fromPoints(&vtx0, &vtx1, &vtx2);
+
+		XMVECTOR hit;
+
+		if (vnCollide::isCollide(&hit, line, &tri, length))
+		{
+			*out = hit;
+			if (nor) *nor = tri.plane.Normal;
+			result = true;
+		}
+	}
+	return result;
+}
+
+void vnCollide::DebugLineCollide(vnModel* model)
+{
+	//地面のモデルから三角形を取り出す
+	//頂点配列の数
+	int vtxNum = model->getVertexNum();
+
+	//インデックス配列の数
+	int idxNum = model->getIndexNum();
+
+	//頂点配列
+	vnVertex3D* vtx = model->getVertex();
+
+	//インデックス配列
+	LPWORD idx = model->getIndex();
+
+	XMMATRIX world = *model->getWorld();
+
+	for (int i = 0; i < idxNum; i += 3)
+	{
+		//各３頂点番号を取得
+		int idx0 = idx[i + 0];
+		int idx1 = idx[i + 1];
+		int idx2 = idx[i + 2];
+
+		//各３頂点の位置を取得
+		XMVECTOR vtx0 = XMVectorSet(
+			vtx[idx0].x,
+			vtx[idx0].y,
+			vtx[idx0].z,
+			0.0f
+		);	//vertex0
+
+		XMVECTOR vtx1 = XMVectorSet(
+			vtx[idx1].x,
+			vtx[idx1].y,
+			vtx[idx1].z,
+			0.0f
+		);	//vertex1
+
+		XMVECTOR vtx2 = XMVectorSet(
+			vtx[idx2].x,
+			vtx[idx2].y,
+			vtx[idx2].z,
+			0.0f
+		);	//vertex2
+
+		//ワールド座標に変換
+		vtx0 = XMVector3TransformCoord(vtx0, world);
+		vtx1 = XMVector3TransformCoord(vtx1, world);
+		vtx2 = XMVector3TransformCoord(vtx2, world);
+
+		vnDebugDraw::Line(&vtx0, &vtx1, debugLineColor);
+		vnDebugDraw::Line(&vtx1, &vtx2, debugLineColor);
+		vnDebugDraw::Line(&vtx2, &vtx0, debugLineColor);
+	}
+}

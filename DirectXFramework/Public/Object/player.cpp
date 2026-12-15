@@ -95,7 +95,10 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 	}
 
 	//—Ž‰ºˆ—
-	velocity += gravity * deltaTime;
+	if (isGravity)
+	{
+		velocity += gravity * deltaTime;
+	}
 	model->addPositionY(XMVectorGetY(velocity) * deltaTime);
 
 	if (XMVectorGetY(velocity) < 0.0f)

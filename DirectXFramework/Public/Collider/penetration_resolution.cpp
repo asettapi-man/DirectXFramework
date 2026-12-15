@@ -126,3 +126,9 @@
 		return false;
 	}
 }*/
+
+
+void PenetrationResolver::ResolveOBBPenetration()
+{
+
+}

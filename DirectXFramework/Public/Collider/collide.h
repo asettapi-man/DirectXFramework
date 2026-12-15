@@ -14,6 +14,8 @@
 
 namespace vnCollide
 {
+	constexpr DWORD debugLineColor = 0xff00ff00;	//デバッグ用コライダーの線
+
 	//形状：直線
 	struct stLine
 	{
@@ -87,5 +89,20 @@ namespace vnCollide
 	/// <param name="plane">[in] 球の情報</param>
 	/// <returns>交点の数</returns>
 	int isCollide(XMVECTOR* hit, const stLine* line, const stSphere* sphere);
+	
+	/// <summary>
+	/// モデルの衝突判定
+	/// </summary>
+	/// <param name="out">[out] 結果出力用</param>
+	/// <param name="nor">[out] 平面の法線ベクトル</param>
+	/// <param name="model">[in] 衝突判定を取りたいモデルデータ</param>
+	/// <param name="line">[in] 直線の情報</param>
+	/// <param name="length">[in] 直線の長さ</param>
+	/// <returns>衝突しているならtrueを返す</returns>
+	bool isCollideModel(XMVECTOR* out, XMVECTOR* nor, vnModel* model, const stLine* line, float length);
 
+	/// <summary>
+	/// 面の可視化
+	/// </summary>
+	void DebugLineCollide(vnModel* model);
 }
