@@ -153,14 +153,6 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 		model->setRotationY(ry);	//プレイヤーのY軸の回転角度を更新
 	}
 
-	//AABBの中心座標を設定
-	playerPos = XMFLOAT3(
-		model->getPositionX(),
-		model->getPositionY() + aabbCollider.GetBoundingBox().Extents.y,
-		model->getPositionZ());	//プレイヤーの座標を取得
-
-	aabbCollider.SetBoundingBoxCenter(playerPos);	//AABBの中心座標を設定
-
 	//地面判定
 	if (model->getPositionY() < 0.0f)
 	{
@@ -168,6 +160,14 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 		velocity = XMVectorZero();
 		isJump = false;	//地面に着地したらジャンプ可能
 	}
+
+	//AABBの中心座標を設定
+	playerPos = XMFLOAT3(
+		model->getPositionX(),
+		model->getPositionY() + aabbCollider.GetBoundingBox().Extents.y,
+		model->getPositionZ());	//プレイヤーの座標を取得
+
+	aabbCollider.SetBoundingBoxCenter(playerPos);	//AABBの中心座標を設定
 
 #ifdef _DEBUG
 
@@ -336,4 +336,24 @@ bool Player::CheckPlayerCollision(AABB& c)
 		direction = eDirection::NONE;
 		return false;
 	}
+}
+
+void Player::OnFloorCollision(const XMVECTOR& hit)
+{
+	if (!PenetrationResolver::ResolveFloorCollision(model, hit, velocity, model->getPositionY()))
+	{
+		//衝突していないなら実行しない
+		return;
+	}
+
+	isJump = false;
+
+	//AABBの中心座標を設定
+	playerPos = XMFLOAT3(
+		model->getPositionX(),
+		model->getPositionY() + aabbCollider.GetBoundingBox().Extents.y,
+		model->getPositionZ());	//プレイヤーの座標を取得
+
+	aabbCollider.SetBoundingBoxCenter(playerPos);	//AABBの中心座標を設定
+
 }

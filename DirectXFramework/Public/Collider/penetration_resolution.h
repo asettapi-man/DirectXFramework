@@ -8,4 +8,6 @@ public:
 	void ResolveAABBPenetration();		//AABB * AABB
 	void ResolveOBBPenetration();		//OBB * OBB
 	void ResolveAABBToOBBPenetration();	//AABB * OBB
+
+	static bool ResolveFloorCollision(vnModel* model, const XMVECTOR& hit, XMVECTOR& velocity, float bottomY);	//è∞ÇÃâüÇµñﬂÇµèàóù
 };

@@ -207,6 +207,7 @@
     <ClInclude Include="public\Collider\OBB.h" />
     <ClInclude Include="Public\Collider\penetration_resolution.h" />
     <ClInclude Include="Public\connectable_object.h" />
+    <ClInclude Include="Public\Interface\interface_collide.h" />
     <ClInclude Include="public\inventory.h" />
     <ClInclude Include="Public\material.h" />
     <ClInclude Include="public\model.h" />

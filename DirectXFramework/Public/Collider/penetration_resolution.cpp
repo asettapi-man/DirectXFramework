@@ -2,7 +2,7 @@
 //	"penetration_resolution.cpp"								//
 //	Õ“Ë‚Ì‰Ÿ‚µ–ß‚µ‚ğ’S“–‚·‚éƒNƒ‰ƒX							//
 //																//
-//									           ÅIC³“ú 12/13	//
+//									           ÅIC³“ú 12/16	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
@@ -131,4 +131,22 @@
 void PenetrationResolver::ResolveOBBPenetration()
 {
 
+}
+
+bool PenetrationResolver::ResolveFloorCollision(vnModel* model, const XMVECTOR& hit, XMVECTOR& velocity, float bottomY)
+{
+	//ã¸’†‚ÍÀs‚µ‚È‚¢
+	if (XMVectorGetY(velocity) > 0.0f) return false;
+
+	float penetration = XMVectorGetY(hit) - bottomY;
+
+	//ÚG‚µ‚Ä‚¢‚È‚¢‚È‚çÀs‚µ‚È‚¢
+	if (penetration < 0.0f) return false;
+
+	//‰Ÿ‚µ–ß‚·
+	model->addPositionY(penetration);
+
+	velocity = XMVectorZero();
+
+	return true;
 }

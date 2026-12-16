@@ -3,6 +3,8 @@
 #include "../model.h"
 #include "../../Public/Collider/AABB.h"
 #include "../../Public/inventory.h"
+#include "../Interface/interface_collide.h"
+#include "../Collider/penetration_resolution.h"
 
 struct PlayerInput
 {
@@ -13,7 +15,7 @@ struct PlayerInput
 	bool  isJump;				//ジャンプフラグ
 };
 
-class Player
+class Player : public ICollide
 {
 private:
 	/// <summary>
@@ -58,13 +60,14 @@ public:
 	inline AABB& GetAABBCollider() { return aabbCollider; }		//AABBの当たり判定の取得
 	inline Inventory& GetInventory() { return inventory; }		//インベントリ情報の取得
 	inline XMVECTOR GetvMove() const { return vMove; }			//移動ベクトルの取得
-	inline XMVECTOR Getvelocity() const { return velocity; }	//速度ベクトルの取得
+	inline XMVECTOR GetVelocity() const { return velocity; }	//速度ベクトルの取得
 	inline bool GetIsJump() const { return isJump; }			//ジャンプフラグの取得
 	inline float GetSpeedDown() const { return speedDown; }		//移動速度低下量の取得
-	inline bool GetIsGravity() const { return isGravity; }		//重力フラグの取得	
+	inline bool GetIsGravity() const { return isGravity; }		//重力フラグの取得
 
 	// == セッター関数 ==
 	inline void SetvMove(const XMVECTOR& vector) { vMove = vector; }	//移動ベクトルの設定	
+	inline void SetVelocity(const XMVECTOR& vel) { velocity = vel; }	//速度ベクトルの設定
 	inline void SetIsGravity(bool flag) { isGravity = flag; }			//重力フラグの設定
 
 	Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxColliderCenter, const XMFLOAT3& boxColliderExtents);	//コンストラクタ
@@ -77,4 +80,9 @@ public:
 	bool AddMaterial(Material* material);				//資材をインベントリ追加する
 
 	bool CheckPlayerCollision(AABB& c);					//AABBコライダーの衝突判定
+
+	// == ICollideの関数をオーバーライド ==
+	
+	//地面の押し戻し処理
+	void OnFloorCollision(const XMVECTOR& hit) override;
 };

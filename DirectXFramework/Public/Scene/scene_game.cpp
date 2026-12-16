@@ -41,7 +41,7 @@ bool SceneMainGame::initialize()
 
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
-		vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");
+		vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");//new vnModel(L"data/model/", L"overpass.vnm");
 		islands.push_back(model);
 		islands[i]->setPosition(50.0f * i, 50.0f, -20.0f);
 	}
@@ -247,6 +247,41 @@ void SceneMainGame::execute()
 	player->Execute(TimeManager::GetDeltaTime(), theta, input);
 	inventoryUI->Execute(uiIdx);
 
+	//島とプレイヤーの当たり判定
+	vnCollide::stLine line;
+	line.Pos = *player->GetModel()->getPosition();
+	line.Pos = XMVectorAdd(line.Pos, XMVectorSet(0.0f, 0.3f, 0.0f, 0.0f));
+	line.Pos = XMVectorAdd(line.Pos, player->GetvMove());
+	line.Dir = XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
+	float length = 0.5f;
+
+	XMVECTOR lineEndPos = line.Pos + line.Dir * length;
+	vnDebugDraw::Line(&line.Pos, &lineEndPos, 0xff000000);
+
+	XMVECTOR hit, nor;	//出力用
+	bool ret = false;
+	for (int i = 0; i < ISLANDCOUNT; i++)
+	{
+		ret = vnCollide::isCollideModel(&hit, &nor, islands[i], &line, length);
+
+		if (!ret) continue;
+
+		//プレイヤーを押し戻す
+		player->OnFloorCollision(hit);
+
+		//XMVECTOR vMove = player->GetvMove();
+		//XMVECTOR vZero = XMVectorZero();
+		//
+		////2つのベクトルが等しくないか調べる
+		//if (XMVector3NotEqual(vMove, vZero))
+		//{
+		//	vMove = vMove - XMVector3Dot(vMove, nor) * nor;
+		//	player->SetvMove(vMove);
+		//}
+	}
+
+	bool test = player->CheckPlayerCollision(anchor->GetAABB());
+
 	//pShadow->setPosition(player->getModel()->getPosition());	//影の座標をプレイヤーの座標に合わせる
 	pShadow->setPositionY(0.01f);	//影の座標を少し浮かせる	Z-Fighting対策
 
@@ -306,12 +341,12 @@ void SceneMainGame::execute()
 	}
 
 	//== １人称カメラ座標の計算 ==
-	XMVECTOR camBias = XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);	//カメラの位置のプレイヤーに対するオフセット
+	XMVECTOR camBias = XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);	//XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);	//カメラの位置のプレイヤーに対するオフセット
 	XMVECTOR camTarget;	//カメラの注視点（プレイヤーの座標 + オフセット）
 	XMVECTOR camPos;	//カメラの位置
 
 	//回転していない基準となるベクトル
-	XMVECTOR eye = XMVectorSet(0.0f, 0.0f, -0.01f, 0.0f);
+	XMVECTOR eye = XMVectorSet(0.0f, 0.0f, -radius, 0.0f);//XMVectorSet(0.0f, 0.0f, -0.01f, 0.0f);
 
 	//回転マトリクスを作成
 	XMMATRIX camRotate = XMMatrixRotationRollPitchYaw(phi, theta, 0.0f);
@@ -415,37 +450,6 @@ void SceneMainGame::execute()
 		}
 	}
 
-	//島とプレイヤーの当たり判定
-	vnCollide::stLine line;
-	line.Pos = *player->GetModel()->getPosition();
-	line.Pos += XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);
-	line.Dir = player->GetvMove();
-	float length = XMVectorGetX(player->GetvMove());
-
-	XMVECTOR lineEndPos = line.Pos + line.Dir * length;
-	vnDebugDraw::Line(&line.Pos, &lineEndPos, 0xff00ff00);
-
-	XMVECTOR out, nor;	//出力用
-	bool ret = false;
-	for (int i = 0; i < ISLANDCOUNT; i++)
-	{
-		ret = vnCollide::isCollideModel(&out, &nor, islands[i], &line, length);
-
-		if (!ret) continue;
-
-		XMVECTOR vMove = player->GetvMove();
-		XMVECTOR vZero = XMVectorZero();
-
-		//2つのベクトルが等しくないか調べる
-		if (XMVector3NotEqual(vMove, vZero))
-		{
-			vMove = vMove - XMVector3Dot(vMove, nor) * nor;
-			player->SetvMove(vMove);
-		}
-	}
-
-	bool test = player->CheckPlayerCollision(anchor->GetAABB());
-
 	vnDebugDraw::Grid();
 	vnDebugDraw::Axis();
 
@@ -498,9 +502,9 @@ void SceneMainGame::execute()
 			);
 
 			vnFont::print(10.0f, 20.0f, L"player_velocity : %.3f, %.3f, %.3f",
-				XMVectorGetX(player->Getvelocity()),
-				XMVectorGetY(player->Getvelocity()),
-				XMVectorGetZ(player->Getvelocity())
+				XMVectorGetX(player->GetVelocity()),
+				XMVectorGetY(player->GetVelocity()),
+				XMVectorGetZ(player->GetVelocity())
 			);
 
 			vnFont::print(10.0f, 40.0f, L"player_playerPos : %.3f, %.3f, %.3f",
@@ -571,6 +575,8 @@ void SceneMainGame::execute()
 			vnFont::print(10.0f, 400.0f, L"test : %s", test ? L"true" : L"false");
 
 			vnFont::print(10.0f, 420.0f, L"player_isGravity : %s", player->GetIsGravity() ? L"true" : L"false");
+
+			vnFont::print(10.0f, 440.0f, L"ret : %s", ret ? L"true" : L"false");
 
 			for (std::size_t i = 0; i < materials.size(); i++)
 			{

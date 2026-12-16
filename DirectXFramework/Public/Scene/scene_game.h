@@ -16,7 +16,7 @@ private:
 		RESULT
 	};
 
-	static constexpr int ISLANDCOUNT = 2;	//島の生成数
+	static constexpr int ISLANDCOUNT = 1;	//島の生成数
 	static constexpr int INITMATERIALCOUNT = 3;	//開始時に生成する資材数	
 
 	eGameState gameState;	//ゲームステート

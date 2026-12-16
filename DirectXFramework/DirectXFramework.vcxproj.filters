@@ -36,6 +36,9 @@
     <Filter Include="Public\UI">
       <UniqueIdentifier>{e2068e71-0196-4313-8461-bcb381b627e1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Public\Interface">
+      <UniqueIdentifier>{0b1bd668-af9a-48c8-99ca-d99acf2a626a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="framework\camera.cpp">
@@ -369,6 +372,9 @@
     </ClInclude>
     <ClInclude Include="Public\Collider\penetration_resolution.h">
       <Filter>Public\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Interface\interface_collide.h">
+      <Filter>Public\Interface</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
