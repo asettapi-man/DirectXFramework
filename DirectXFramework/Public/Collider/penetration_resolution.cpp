@@ -133,6 +133,14 @@ void PenetrationResolver::ResolveOBBPenetration()
 
 }
 
+/// <summary>
+/// 下面の押し戻し
+/// </summary>
+/// <param name="model">[in]モデルデータ</param>
+/// <param name="hit">[in]衝突点</param>
+/// <param name="velocity">[in]速度ベクトル</param>
+/// <param name="bottomY">[in]押し戻すオブジェクトのy座標</param>
+/// <returns></returns>
 bool PenetrationResolver::ResolveFloorCollision(vnModel* model, const XMVECTOR& hit, XMVECTOR& velocity, float bottomY)
 {
 	//上昇中は実行しない
