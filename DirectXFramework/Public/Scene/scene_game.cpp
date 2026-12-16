@@ -43,7 +43,7 @@ bool SceneMainGame::initialize()
 	{
 		vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");//new vnModel(L"data/model/", L"overpass.vnm");
 		islands.push_back(model);
-		islands[i]->setPosition(0.0f, -2.0f, 70.0f * i);
+		islands[i]->setPosition(0.0f, -2.2f, 70.0f * i);
 	}
 
 	for (int i = 0; i < INITMATERIALCOUNT; i++)
@@ -631,17 +631,17 @@ void SceneMainGame::render()
 	}
 
 #ifdef _DEBUG
-	for (int i = 0; i < ISLANDCOUNT; i++)
-	{
-		vnCollide::DebugLineCollide(islands[i]);
-	}
+	anchor->Render();	//アンカーの当たり判定表示
 
 	for (std::size_t i = 0; i < materials.size(); i++)
 	{
 		materials[i]->Render();	//当たり判定の枠組み表示
 	}
 
-	anchor->Render();	//アンカーの当たり判定表示
+	for (int i = 0; i < ISLANDCOUNT; i++)
+	{
+		vnCollide::DebugLineCollide(islands[i]);
+	}
 #endif
 }
 

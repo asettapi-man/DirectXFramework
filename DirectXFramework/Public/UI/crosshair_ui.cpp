@@ -20,7 +20,7 @@ CrosshairUI::CrosshairUI()
 		(float)vnMainFrame::screenCenterY,
 		WIDTH,
 		HEIGHT,
-		L"data/image/normalCrosshair.png"
+		L"data/image/normalCrosshair_white.png"
 	);
 
 	actionCrosshair = new vnSprite(
@@ -28,7 +28,7 @@ CrosshairUI::CrosshairUI()
 		(float)vnMainFrame::screenCenterY,
 		WIDTH,
 		HEIGHT,
-		L"data/image/actionCrosshair.png"
+		L"data/image/actionCrosshair_white.png"
 	);
 }
 
