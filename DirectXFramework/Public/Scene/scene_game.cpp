@@ -15,7 +15,8 @@ bool SceneMainGame::initialize()
 	inventoryUI->Initialize();
 
 	anchor = new Anchor(L"data/model/", L"CheckerFlag.vnm", XMFLOAT3(0.0f, 0.0f, 0.0f), XMFLOAT3(1.0f, 3.0f, 1.0f));
-	anchor->GetModel()->setPosition(30.0f, 0.0f, 0.0f);
+	anchor->GetModel()->setPosition(0.0f, 0.0f, 30.0f);
+	anchor->GetModel()->setRotationY(90.0f);
 	XMFLOAT3 centerPos = XMFLOAT3(
 		anchor->GetModel()->getPositionX(),
 		anchor->GetModel()->getPositionY() + anchor->GetAABB().GetBoundingBox().Extents.y,
@@ -25,14 +26,13 @@ bool SceneMainGame::initialize()
 	anchor->GetAABB().SetBoundingBoxCenter(centerPos);
 
 	pShadow = new vnModel(L"data/model/", L"shadow.vnm");		//影
+	pShadow->setRenderEnable(false);
 	pShadow->setTransparent(true);	//影の半透明を有効
 	pShadow->setPositionY(0.01f);	//影の位置を少し浮かせる	Z-Fighting対策
 
 	//DIffuse : デフォルト(1, 1, 1, 1)	※wが半透明度
 	//Ambient : デフォルト(0, 0, 0, 0)
 	//Specular: デフォルト(0, 0, 0, 1)	※w（強度）は0以下にしない
-
-	pGround = new vnModel(L"data/model/", L"ground.vnm");		//地面
 
 	pSky = new vnModel(L"data/model/", L"skydome.vnm");			//背景
 	pSky->setLighting(false);		//背景のライティングを無効
@@ -43,14 +43,14 @@ bool SceneMainGame::initialize()
 	{
 		vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");//new vnModel(L"data/model/", L"overpass.vnm");
 		islands.push_back(model);
-		islands[i]->setPosition(50.0f * i, 50.0f, -20.0f);
+		islands[i]->setPosition(0.0f, -2.0f, 70.0f * i);
 	}
 
 	for (int i = 0; i < INITMATERIALCOUNT; i++)
 	{
 		Material* material = new Material(MaterialType::WOOD);
 		materials.push_back(material);
-		materials[i]->GetModel()->setPosition(0.0f, 10.0f, 10.0f * (i + 1));
+		materials[i]->GetModel()->setPosition(0.0f, 10.0f, 5.0f * (i + 1) + 2.5f);
 
 		materials[i]->Initialize();
 	}
@@ -113,7 +113,6 @@ bool SceneMainGame::initialize()
 	*/
 	//シーンに登録
 	registerObject(player->GetModel());
-	registerObject(pGround);
 	registerObject(pSky);
 	registerObject(anchor->GetModel());
 
@@ -168,7 +167,6 @@ bool SceneMainGame::initialize()
 void SceneMainGame::terminate()
 {
 	deleteObject(player->GetModel());
-	deleteObject(pGround);
 	deleteObject(pSky);
 	deleteObject(anchor->GetModel());
 
@@ -341,12 +339,12 @@ void SceneMainGame::execute()
 	}
 
 	//== １人称カメラ座標の計算 ==
-	XMVECTOR camBias = XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);	//XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);	//カメラの位置のプレイヤーに対するオフセット
+	XMVECTOR camBias = XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f);		//カメラの位置のプレイヤーに対するオフセット
 	XMVECTOR camTarget;	//カメラの注視点（プレイヤーの座標 + オフセット）
 	XMVECTOR camPos;	//カメラの位置
 
 	//回転していない基準となるベクトル
-	XMVECTOR eye = XMVectorSet(0.0f, 0.0f, -radius, 0.0f);//XMVectorSet(0.0f, 0.0f, -0.01f, 0.0f);
+	XMVECTOR eye = XMVectorSet(0.0f, 0.0f, -0.01f, 0.0f);//XMVectorSet(0.0f, 0.0f, -radius, 0.0f);
 
 	//回転マトリクスを作成
 	XMMATRIX camRotate = XMMatrixRotationRollPitchYaw(phi, theta, 0.0f);

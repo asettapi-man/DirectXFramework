@@ -97,9 +97,9 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 	}
 
 	//’n–Ê”»’è
-	if (model->getPositionY() < 0.0f)
+	if (model->getPositionY() < -2.0f)
 	{
-		model->setPositionY(0.0f);
+		model->setPositionY(-2.0f);
 		velocity = XMVectorZero();
 		state = MaterialState::NONE;
 	}

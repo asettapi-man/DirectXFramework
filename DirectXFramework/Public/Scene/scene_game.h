@@ -16,7 +16,7 @@ private:
 		RESULT
 	};
 
-	static constexpr int ISLANDCOUNT = 1;	//島の生成数
+	static constexpr int ISLANDCOUNT = 2;	//島の生成数
 	static constexpr int INITMATERIALCOUNT = 3;	//開始時に生成する資材数	
 
 	eGameState gameState;	//ゲームステート
@@ -27,7 +27,6 @@ private:
 	Anchor* anchor;				//アンカー
 
 	vnModel* pShadow;			//影オブジェクト
-	vnModel* pGround;			//地面オブジェクト
 	vnModel* pSky;				//背景
 
 	Material* targetMat;			//操作対象の資材オブジェクト

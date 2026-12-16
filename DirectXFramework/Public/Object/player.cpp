@@ -154,12 +154,12 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 	}
 
 	//地面判定
-	if (model->getPositionY() < 0.0f)
+	/*if (model->getPositionY() < 0.0f)
 	{
 		model->setPositionY(0.0f);
 		velocity = XMVectorZero();
 		isJump = false;	//地面に着地したらジャンプ可能
-	}
+	}*/
 
 	//AABBの中心座標を設定
 	playerPos = XMFLOAT3(
