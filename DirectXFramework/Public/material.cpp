@@ -2,12 +2,20 @@
 //	"material.cpp"												//
 //	資材クラス													//
 //  フィールド上での挙動やアイテムの情報を担当					//
-//									           最終修正日 12/2	//
+//									           最終修正日 12/16	//
 //--------------------------------------------------------------//
 
 #include "../framework.h"
 #include "../Framework/environment.h"
 #include "material.h"
+
+// == 定数 ==
+constexpr int MINDROPCOUNT = 2;													//最小ドロップ数
+constexpr int MAXDROPCOUNT = 4;													//最大ドロップ数
+constexpr float MINWEIGHT = 5.0f;												//最小重量
+constexpr float MAXWEIGHT = 10.0f;												//最大重量
+constexpr XMFLOAT3 MATERIALCOLLIDEREXTENTS = XMFLOAT3(1.25f, 0.15f, 1.25f);		//OBBの半径
+constexpr float GROUNDY = -2.0f;												//落下位置
 
 /// <summary>
 /// コンストラクタ
@@ -17,12 +25,11 @@ Material::Material(MaterialType type)
 {
 	//初期化
 	state = MaterialState::NONE;
-	colliderExtents = XMFLOAT3(1.25f, 0.15f, 1.25f);
 
 	CreateModel(type);	//資材モデル生成
 	itemData = CreateItemData(type);	//採取時にランダムな資材を生成
 
-	obb.SetOBBExtents(colliderExtents);
+	obb.SetOBBExtents(MATERIALCOLLIDEREXTENTS);
 
 	isConnect = false;	//接続可能フラグ
 }
@@ -44,6 +51,12 @@ void Material::Initialize()
 
 	velocity = XMVectorZero();	//移動量ベクトルの初期化
 	gravity = XMVectorSet(0.0f, gravityY, 0.0f, 0.0f);	//重力ベクトルの初期化
+
+	phi = 0.0f;
+	theta = 0.0f;
+
+	elapsed = 0.0f;
+	force = 0.0f;
 
 	isHold = false;	
 	isThrow = false;
@@ -97,9 +110,9 @@ void Material::Execute(double deltaTime, const XMVECTOR holdPos)
 	}
 
 	//地面判定
-	if (model->getPositionY() < -2.0f)
+	if (model->getPositionY() < GROUNDY)
 	{
-		model->setPositionY(-2.0f);
+		model->setPositionY(GROUNDY);
 		velocity = XMVectorZero();
 		state = MaterialState::NONE;
 	}

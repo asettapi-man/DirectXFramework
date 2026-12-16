@@ -2,13 +2,25 @@
 //	"inventory_ui.cpp"											//
 //	インベントリUIクラス										//
 //  インベントリの中身の表示を担当								//
-//									           最終修正日 12/8	//
+//									           最終修正日 12/16	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
 #include "../../Framework/environment.h"
 #include <algorithm>
 #include "inventory_ui.h"
+
+// == 定数 ==
+constexpr float WIDTH = 150.0f;				//画像の幅
+constexpr float HEIGHT = 150.0f;			//画像の高さ
+constexpr float NORMALBRIGHTNESS = 1.0f;	//通常時のカラー
+constexpr float HOVERBRIGHTNESS = 0.5f;		//マウスオーバー時のカラー
+constexpr float SLOTSTARTX = 100.0f;		//スロットの配置位置（x座標）
+constexpr float SLOTSTARTY = 100.0f;		//スロットの配置位置（y座標）
+constexpr float SLOTSPACINGX = 100.0f;		//スロット同士の配置間隔（x方向）
+constexpr float SLOTSPACINGY = 100.0f;		//スロット同士の配置間隔（y方向）
+constexpr int WEIGHTBUFFERSIZE = 64;		//重量表示用文字列のバッファサイズ
+
 
 /// <summary>
 /// コンストラクタ
@@ -52,9 +64,8 @@ void InventoryUI::Execute(int& index)
 		if (ui->itemSprite->CheckImageMouseOver())
 		{
 			//画像の色を灰色に変更
-			float gray = 0.5f;	//灰色
-			ui->frameSprite->SetImageColor(gray, gray, gray);
-			ui->itemSprite->SetImageColor(gray, gray, gray);
+			ui->frameSprite->SetImageColor(HOVERBRIGHTNESS, HOVERBRIGHTNESS, HOVERBRIGHTNESS);
+			ui->itemSprite->SetImageColor(HOVERBRIGHTNESS, HOVERBRIGHTNESS, HOVERBRIGHTNESS);
 
 			if (!vnMouse::trgL()) continue;
 			index = GetSelectedIndex(*ui);
@@ -63,9 +74,8 @@ void InventoryUI::Execute(int& index)
 		else
 		{
 			//画像の色を通常時に戻す
-			float white = 1.0f;	//白色
-			ui->frameSprite->SetImageColor(white, white, white);
-			ui->itemSprite->SetImageColor(white, white, white);
+			ui->frameSprite->SetImageColor(NORMALBRIGHTNESS, NORMALBRIGHTNESS, NORMALBRIGHTNESS);
+			ui->itemSprite->SetImageColor(NORMALBRIGHTNESS, NORMALBRIGHTNESS, NORMALBRIGHTNESS);
 		}
 	}
 }
@@ -93,10 +103,10 @@ void InventoryUI::Render(const Inventory& inventory)
 		ui->id = (int)i;	//番号の修正
 
 		//要素順に配置位置を修正
-		ui->frameSprite->posX = (float)100.0f + 100.0f * i;
-		ui->frameSprite->posY = (float)100.0f + 100.0f * i;
-		ui->itemSprite->posX = (float)100.0f + 100.0f * i;
-		ui->itemSprite->posY = (float)100.0f + 100.0f * i;
+		ui->frameSprite->posX = (float)SLOTSTARTX + SLOTSPACINGX * i;
+		ui->frameSprite->posY = (float)SLOTSTARTY + SLOTSPACINGY * i;
+		ui->itemSprite->posX  = (float)SLOTSTARTX + SLOTSPACINGX * i;
+		ui->itemSprite->posY  = (float)SLOTSTARTY + SLOTSPACINGY * i;
 
 		//画像の描画
 		ui->frameSprite->render();
@@ -105,7 +115,7 @@ void InventoryUI::Render(const Inventory& inventory)
 		//資材の重量
 		float weight = inventory.GetInventory()[i]->GetItemData().weight;
 
-		WCHAR buf[64];	//バッファ（文字列の幅・高さを測るため）
+		WCHAR buf[WEIGHTBUFFERSIZE];	//バッファ（文字列の幅・高さを測るため）
 		swprintf_s(buf, _countof(buf), L"%.1fkg", weight);	//数値を文字列に変換
 
 		DWRITE_TEXT_METRICS metrics{};	//出力用メトリクス

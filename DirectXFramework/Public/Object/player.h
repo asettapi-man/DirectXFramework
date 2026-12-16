@@ -44,8 +44,8 @@ private:
 
 	XMFLOAT3 playerPos;	//プレイヤーの座標
 
-	float moveSpeed = 5.0f;	//移動速度
-	float jumpForce = 0.3f;	//ジャンプ力
+	float moveSpeed;	//移動速度
+	float jumpForce;	//ジャンプ力
 	float speedDown;		//重量による移動速度低下量
 
 	bool isJump;			//ジャンプ可能フラグ

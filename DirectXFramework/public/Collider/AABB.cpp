@@ -2,18 +2,22 @@
 //	"AABB.cpp"													//
 //	AABBの当たり判定クラス										//
 //																//
-//									           最終修正日 12/2	//
+//									           最終修正日 12/16	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
 #include "../../Framework/environment.h"
 #include "AABB.h"
 
+// == 定数 ==
+constexpr DWORD DEBUGLINECOLOR = 0xff00ff00;	//デバッグ用の線の色
+constexpr XMFLOAT3 DEFAULTEXTENTS = XMFLOAT3(0.5f, 0.5f, 0.5f);
+
 //コンストラクタ
 AABB::AABB()
 {
 	boundingBox.Center = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	boundingBox.Extents = XMFLOAT3(0.5f, 0.5f, 0.5f);
+	boundingBox.Extents = DEFAULTEXTENTS;
 	isEnable = true;
 }
 
@@ -98,7 +102,7 @@ void AABB::DebugLineRenderer()
 	const XMFLOAT3& center = boundingBox.Center;
 	const XMFLOAT3& extents = boundingBox.Extents;
 
-	XMFLOAT3 v[8];	//8つの頂点座標を格納する配列
+	XMFLOAT3 v[BoundingBox::CORNER_COUNT];	//8つの頂点座標を格納する配列
 
 	//8つの頂点座標を計算
 	//前面の4つの頂点

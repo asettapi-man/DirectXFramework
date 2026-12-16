@@ -2,12 +2,18 @@
 //	"player.cpp"												//
 //	プレイヤークラス											//
 //	フィールド上の動きや操作面を担当							//
-//									           最終修正日 12/13	//
+//									           最終修正日 12/16	//
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
 #include "../../Framework/environment.h"
 #include "player.h"
+
+// == 定数 ==
+constexpr float MINMOVESPEEDRATE = 0.5f;	//移動速度の最低値
+constexpr float WEIGHTSLOWRATE = 0.5f;	//重量による速度低下
+constexpr float ROTATIONLERPRATE = 0.1f;	//回転補間率
+constexpr int SPRINTMULTIPLIER = 2;		//スプリント時の速度倍率
 
 /// <summary>
 /// コンストラクタ
@@ -33,8 +39,9 @@ Player::Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxCollid
 	gravity = XMVectorSet(0.0f, gravityY, 0.0f, 0.0f);	//重力ベクトルの初期化
 	vMove = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 
-	isJump = false;				//ジャンプフラグ
+	isJump = false;		//ジャンプフラグ
 
+	moveSpeed = 5.0f;	//移動速度
 	jumpForce = 6.0f;	//ジャンプ力
 	speedDown = 1.0f;	//移動速度低下量
 }
@@ -64,13 +71,16 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 {
 	//移動方向を示す方向ベクトル
 	vMove = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
-	speedDown = (std::max)(0.5f, 1.0f - (inventory.GetTotalWeight() / inventory.GetMaxWeight()) * 0.5f);
+
+	//現在の移動速度
+	float currentMoveSpeed = 1.0f - (inventory.GetTotalWeight() / inventory.GetMaxWeight()) * WEIGHTSLOWRATE;
+	speedDown = (std::max)(MINMOVESPEEDRATE,currentMoveSpeed);
 	float movement = moveSpeed * speedDown * deltaTime;	//移動量
 
 	//スプリント処理
 	if (input.isSprint)
 	{
-		movement = moveSpeed * 2 * speedDown * deltaTime;
+		movement = moveSpeed * SPRINTMULTIPLIER * speedDown * deltaTime;
 	}
 
 	//移動処理
@@ -141,7 +151,7 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 		qDst = XMQuaternionRotationMatrix(mDst);
 
 		//球面線形補間での中間の姿勢（角度）を計算
-		qAns = XMQuaternionSlerp(qSrc, qDst, 0.1f);	//第三引数の数値が大きいほど速く回転する
+		qAns = XMQuaternionSlerp(qSrc, qDst, ROTATIONLERPRATE);	//第三引数の数値が大きいほど速く回転する
 
 		//クオータニオンをマトリクスに変換
 		mAns = XMMatrixRotationQuaternion(qAns);

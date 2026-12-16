@@ -31,8 +31,6 @@ struct InventorySlot
 class InventoryUI
 {
 private:
-	static constexpr float WIDTH = 150.0f;	//画像の幅
-	static constexpr float HEIGHT = 150.0f;	//画像の高さ
 
 	std::vector<InventorySlot*> inventorySlots;	//インベントリスロット
 

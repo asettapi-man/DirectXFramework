@@ -2,12 +2,15 @@
 //	"OBB.cpp"													//
 //	OBBの当たり判定クラス										//
 //																//
-//									           最終修正日 12/2	//
+//									           最終修正日 12/16 //
 //--------------------------------------------------------------//
 
 #include "../../framework.h"
 #include "../../Framework/environment.h"
 #include "OBB.h"
+
+// == 定数 ==
+constexpr DWORD DEBUGLINECOLOR = 0xff00ff00;	//デバッグ用の線の色
 
 //コンストラクタ
 OBB::OBB()
@@ -53,7 +56,7 @@ bool OBB::Intersects(const OBB& other) const
 /// </summary>
 void OBB::DebugLineRenderer()
 {
-	XMFLOAT3 corners[8];	//頂点数
+	XMFLOAT3 corners[BoundingOrientedBox::CORNER_COUNT];	//頂点数
 	bob.GetCorners(corners);
 
 	//前の面の辺

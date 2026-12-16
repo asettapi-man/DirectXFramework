@@ -38,11 +38,6 @@ struct ItemData
 class Material : public ConnectableObject
 {
 private:
-	static constexpr int MINDROPCOUNT = 2;			//最小ドロップ数
-	static constexpr int MAXDROPCOUNT = 4;			//最大ドロップ数
-	static constexpr float MINWEIGHT = 5.0f;		//最小重量
-	static constexpr float MAXWEIGHT = 10.0f;		//最大重量
-
 	vnModel* model;			//モデル情報
 	OBB obb;				//OBB
 	ItemData itemData;		//資材情報
@@ -51,16 +46,15 @@ private:
 	XMVECTOR velocity;	//速度ベクトル
 	XMVECTOR gravity;	//重力ベクトル
 
-	XMFLOAT3 colliderExtents;	//コライダーの範囲
+	float phi;		//角度φ 緯度
+	float theta;	//角度θ 経度
 
-	float phi = 0.0f;		//角度φ 緯度
-	float theta = 0.0f;		//角度θ 経度
-
-	float elapsed = 0.0f;	//左クリックの長押し時間
-	float force = 1.0f;		//投擲力
+	float elapsed;	//左クリックの長押し時間
+	float force;		//投擲力
 
 	bool isHold;	//保持フラグ
 	bool isThrow;	//投擲フラグ
+
 public:
 	Material(MaterialType type);		//コンストラクタ
 	~Material();						//デストラクタ

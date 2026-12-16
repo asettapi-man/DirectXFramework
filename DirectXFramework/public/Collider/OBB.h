@@ -3,8 +3,6 @@
 class OBB
 {
 private:
-	static constexpr DWORD DEBUGLINECOLOR = 0xff00ff00;	//デバッグ用の線の色
-
 	BoundingOrientedBox bob;	//OBB
 	bool isEnable;				//当たり判定有効フラグ
 
