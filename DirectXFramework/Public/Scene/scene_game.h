@@ -16,9 +16,6 @@ private:
 		RESULT
 	};
 
-	static constexpr int ISLANDCOUNT = 2;	//島の生成数
-	static constexpr int INITMATERIALCOUNT = 3;	//開始時に生成する資材数	
-
 	eGameState gameState;	//ゲームステート
 
 	Player* player;				//プレイヤー
@@ -81,4 +78,7 @@ public:
 	bool DeleteMaterialData(Material* material);	//シーンから資材削除
 
 	void TitleSetup();	//タイトルの初期設定
+
+	bool CheckWallCollision();
+	bool CheckFloorCollisiion();
 };

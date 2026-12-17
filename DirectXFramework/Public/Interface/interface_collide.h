@@ -14,4 +14,7 @@ public:
 
 	//’n–Ê‚ÆÚG‚µ‚½‚ÉÀs
 	virtual void OnFloorCollision(const XMVECTOR& hit) = 0;
+
+	//•Ç‚ÆÚG‚µ‚½‚ÉÀs
+	virtual void OnWallCollision(const XMVECTOR& nor, const vnCollide::stRay& ray) = 0;
 };

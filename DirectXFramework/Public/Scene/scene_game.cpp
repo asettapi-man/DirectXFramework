@@ -2,6 +2,10 @@
 #include "../../Framework/environment.h"
 #include "../../Public/time_manager.h"
 
+// == 定数 ==
+constexpr int ISLANDCOUNT = 1;	//島の生成数
+constexpr int INITMATERIALCOUNT = 3;	//開始時に生成する資材数	
+
 //初期化関数
 bool SceneMainGame::initialize()
 {	
@@ -41,7 +45,7 @@ bool SceneMainGame::initialize()
 
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
-		vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");//new vnModel(L"data/model/", L"overpass.vnm");
+		vnModel* model = new vnModel(L"data/model/", L"overpass.vnm");//new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");
 		islands.push_back(model);
 		islands[i]->setPosition(0.0f, -2.2f, 70.0f * i);
 	}
@@ -245,30 +249,9 @@ void SceneMainGame::execute()
 	player->Execute(TimeManager::GetDeltaTime(), theta, input);
 	inventoryUI->Execute(uiIdx);
 
-	//島とプレイヤーの当たり判定
-	std::array<vnCollide::stRay, RAYCOUNT> heads = player->GetHeadsRay();
+	bool t = CheckWallCollision();
 
-	XMVECTOR hit, nor;	//出力用
-	bool ret = false;
-	for (int i = 0; i < ISLANDCOUNT; i++)
-	{
-		ret = vnCollide::isCollideModel(&hit, &nor, islands[i], &heads[0].line, heads[0].length);
-
-		if (!ret) continue;
-
-		//プレイヤーを押し戻す
-		player->OnFloorCollision(hit);
-
-		//XMVECTOR vMove = player->GetvMove();
-		//XMVECTOR vZero = XMVectorZero();
-		//
-		////2つのベクトルが等しくないか調べる
-		//if (XMVector3NotEqual(vMove, vZero))
-		//{
-		//	vMove = vMove - XMVector3Dot(vMove, nor) * nor;
-		//	player->SetvMove(vMove);
-		//}
-	}
+	bool e = CheckFloorCollisiion();
 
 	bool test = player->CheckPlayerCollision(anchor->GetAABB());
 
@@ -566,9 +549,11 @@ void SceneMainGame::execute()
 
 			vnFont::print(10.0f, 420.0f, L"player_isGravity : %s", player->GetIsGravity() ? L"true" : L"false");
 
-			vnFont::print(10.0f, 440.0f, L"ret : %s", ret ? L"true" : L"false");
+			vnFont::print(10.0f, 440.0f, L"player_isJump : %s", player->GetIsJump() ? L"true" : L"false");
 
-			vnFont::print(10.0f, 460.0f, L"player_isJump : %s", player->GetIsJump() ? L"true" : L"false");
+			vnFont::print(10.0f, 460.0f, L"FootCollision : %s", e ? L"true" : L"false");
+
+			vnFont::print(10.0f, 480.0f, L"WallCollision : %s", t ? L"true" : L"false");
 
 			for (std::size_t i = 0; i < materials.size(); i++)
 			{
@@ -684,4 +669,56 @@ void SceneMainGame::TitleSetup()
 	//player->getModel()->setRotationY(0.0f);	//Y軸回転
 
 	isControllable = true;
+}
+
+//島とプレイヤーの衝突判定（胴体）
+bool SceneMainGame::CheckWallCollision()
+{
+	std::array<vnCollide::stRay, RAYCOUNT> bodies = player->GetBodiesRay();
+	XMVECTOR hit, nor;	//出力用
+	vnCollide::stRay hitRay;
+	bool ret = false;
+
+	for (int i = 0; i < ISLANDCOUNT; i++)
+	{
+		for (std::size_t j = 0; j < RAYCOUNT; j++)
+		{
+			ret = vnCollide::isCollideModel(&hit, &nor, islands[0], &bodies[j].line, bodies[j].length);
+			if (ret)
+			{
+				hitRay = bodies[j];
+				break;
+			}
+		}
+
+		if (!ret) return false;
+
+		//プレイヤーを押し戻す
+		player->OnWallCollision(nor, hitRay);
+		return true;
+	}
+}
+
+//島とプレイヤーの衝突判定（足元）
+bool SceneMainGame::CheckFloorCollisiion()
+{
+	std::array<vnCollide::stRay, RAYCOUNT> heads = player->GetHeadsRay();
+
+	XMVECTOR hit, nor;	//出力用
+	bool ret = false;
+	//for (int i = 0; i < ISLANDCOUNT; i++)
+	//{
+
+	//}
+	for (std::size_t j = 0; j < RAYCOUNT; j++)
+	{
+		ret = vnCollide::isCollideModel(&hit, &nor, islands[0], &heads[j].line, heads[j].length);
+		if (ret) break;
+	}
+
+	if (!ret) return false;
+
+	//プレイヤーを押し戻す
+	player->OnFloorCollision(hit);
+	return true;
 }

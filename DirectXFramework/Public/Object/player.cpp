@@ -30,11 +30,22 @@ Player::Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxCollid
 	direction = eDirection::NONE;	//衝突方向
 
 	//Rayの作成
-	auto& head = rays.heads[0];
-	head.line.Pos = *model->getPosition();
-	head.line.Pos = XMVectorAdd(head.line.Pos, XMVectorSet(0.0f, 0.3f, 0.0f, 0.0f));
-	head.line.Dir = XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
-	head.length = 0.5f;
+	for (std::size_t i = 0; i < RAYCOUNT; i++)
+	{
+		//足元
+		auto& head = rays.heads[i];
+		head.line.Pos = *model->getPosition();
+		head.line.Pos = XMVectorAdd(head.line.Pos, XMVectorSet(i * 0.4f - 0.4f, 0.3f, 0.0f, 0.0f));
+		head.line.Dir = XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
+		head.length = 0.5f;
+
+		//胴体
+		auto& body = rays.bodies[i];
+		body.line.Pos = *model->getPosition();
+		body.line.Pos = XMVectorAdd(body.line.Pos, XMVectorSet(0.0f, i * 0.6f + 0.6f, 0.0f, 0.0f));
+		body.line.Dir = XMVectorSet(0.0f, 0.0f, -1.0f, 0.0f);
+		body.length = 0.5f;
+	}
 
 	//AABBの中心座標を設定
 	playerPos = XMFLOAT3(
@@ -124,13 +135,6 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 		isJump = true;
 	}
 
-	auto& head = rays.heads[0];
-	head.line.Pos = *model->getPosition();
-	head.line.Pos = XMVectorAdd(head.line.Pos, XMVectorSet(0.0f, 0.3f, 0.0f, 0.0f));
-
-	XMVECTOR lineEnd = head.line.Pos + head.line.Dir * head.length;
-	vnDebugDraw::Line(&head.line.Pos, &lineEnd, 0xff000000);
-
 	//プレイヤーの移動ベクトル（vMove）をカメラの角度（cameraYaw）に応じて回転
 	XMMATRIX mrotate = XMMatrixRotationY(cameraYaw);
 
@@ -177,13 +181,25 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 		model->setRotationY(ry);	//プレイヤーのY軸の回転角度を更新
 	}
 
-	//地面判定
-	/*if (model->getPositionY() < 0.0f)
+	//Ray更新
+	for (std::size_t i = 0; i < RAYCOUNT; i++)
 	{
-		model->setPositionY(0.0f);
-		velocity = XMVectorZero();
-		isJump = false;	//地面に着地したらジャンプ可能
-	}*/
+		//足元
+		auto& head = rays.heads[i];
+		head.line.Pos = *model->getPosition();
+		head.line.Pos = XMVectorAdd(head.line.Pos, XMVectorSet(i * 0.4f - 0.4f, 0.3f, 0.0f, 0.0f));
+
+		//胴体
+		auto& body = rays.bodies[i];
+		body.line.Pos = *model->getPosition();
+		body.line.Pos = XMVectorAdd(body.line.Pos, XMVectorSet(0.0f, i * 1.0f + 0.5f, 0.0f, 0.0f));
+
+		//デバッグ線表示
+		XMVECTOR headLineEnd = head.line.Pos + head.line.Dir * head.length;
+		vnDebugDraw::Line(&head.line.Pos, &headLineEnd, 0xff000000);
+		XMVECTOR bodyLineEnd = body.line.Pos + body.line.Dir * body.length;
+		vnDebugDraw::Line(&body.line.Pos, &bodyLineEnd, 0xff000000);
+	}
 
 	//AABBの中心座標を設定
 	playerPos = XMFLOAT3(
@@ -380,4 +396,20 @@ void Player::OnFloorCollision(const XMVECTOR& hit)
 
 	aabbCollider.SetBoundingBoxCenter(playerPos);	//AABBの中心座標を設定
 
+}
+
+void Player::OnWallCollision(const XMVECTOR& nor, const vnCollide::stRay& ray)
+{
+	if (!PenetrationResolver::ResolveWallCollision(nor, vMove, XMVectorGetY(ray.line.Pos)))
+	{
+		return;
+	}
+
+	//AABBの中心座標を設定
+	playerPos = XMFLOAT3(
+		model->getPositionX(),
+		model->getPositionY() + aabbCollider.GetBoundingBox().Extents.y,
+		model->getPositionZ());	//プレイヤーの座標を取得
+
+	aabbCollider.SetBoundingBoxCenter(playerPos);	//AABBの中心座標を設定
 }

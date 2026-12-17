@@ -10,4 +10,5 @@ public:
 	void ResolveAABBToOBBPenetration();	//AABB * OBB
 
 	static bool ResolveFloorCollision(vnModel* model, const XMVECTOR& hit, XMVECTOR& velocity, float bottomY);	//‰º–Ê‚Ì‰Ÿ‚µ–ß‚µˆ—
+	static bool ResolveWallCollision(const XMVECTOR& nor, XMVECTOR& vMove, float centerY);						//³–Ê‚Ì‰Ÿ‚µ–ß‚µˆ—
 };

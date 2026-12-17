@@ -63,8 +63,8 @@ public:
 	inline vnModel* GetModel() const { return model; }			//モデルの取得
 	inline AABB& GetAABBCollider() { return aabbCollider; }		//AABBの当たり判定の取得
 	inline Inventory& GetInventory() { return inventory; }		//インベントリ情報の取得
-	inline XMVECTOR GetvMove() const { return vMove; }			//移動ベクトルの取得
-	inline XMVECTOR GetVelocity() const { return velocity; }	//速度ベクトルの取得
+	inline XMVECTOR& GetvMove() { return vMove; }				//移動ベクトルの取得
+	inline XMVECTOR& GetVelocity() { return velocity; }			//速度ベクトルの取得
 	inline bool GetIsJump() const { return isJump; }			//ジャンプフラグの取得
 	inline float GetSpeedDown() const { return speedDown; }		//移動速度低下量の取得
 	inline bool GetIsGravity() const { return isGravity; }		//重力フラグの取得
@@ -95,4 +95,7 @@ public:
 	
 	//地面の押し戻し処理
 	void OnFloorCollision(const XMVECTOR& hit) override;
+
+	//壁の押し戻し処理
+	void OnWallCollision(const XMVECTOR& nor, const vnCollide::stRay& ray) override;
 };

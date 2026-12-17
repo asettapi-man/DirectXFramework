@@ -33,6 +33,14 @@ namespace vnCollide
 	{
 		stLine line;	//直線の情報
 		float length;	//長さ
+
+		//コピー代入
+		//stRay& operator=(const stRay& other)
+		//{
+		//	line = other.line;
+		//	length = other.length;
+		//	return *this;
+		//}
 	};
 
 	/// <summary>
@@ -43,6 +51,7 @@ namespace vnCollide
 		std::array<stRay, RAYCOUNT> heads;			//天井判定
 		std::array<stRay, RAYCOUNT> bodies;			//壁判定
 		std::array<stRay, RAYCOUNT> feet;			//地面判定
+
 	};
 
 	//形状：平面

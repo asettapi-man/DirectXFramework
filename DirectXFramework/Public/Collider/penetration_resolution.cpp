@@ -149,12 +149,21 @@ bool PenetrationResolver::ResolveFloorCollision(vnModel* model, const XMVECTOR& 
 	float penetration = XMVectorGetY(hit) - bottomY;
 
 	//ê⁄êGÇµÇƒÇ¢Ç»Ç¢Ç»ÇÁé¿çsÇµÇ»Ç¢
-	if (penetration < 0.0f) return false;
+	//if (penetration < 0.0f) return false;
 
 	//âüÇµñﬂÇ∑
 	model->addPositionY(penetration);
 
 	velocity = XMVectorZero();
+
+	return true;
+}
+
+bool PenetrationResolver::ResolveWallCollision(const XMVECTOR& nor, XMVECTOR& vMove, float centerY)
+{
+	float penetration = XMVectorGetY(nor) - centerY;
+
+	vMove = vMove - XMVector3Dot(vMove, nor) * nor;
 
 	return true;
 }
