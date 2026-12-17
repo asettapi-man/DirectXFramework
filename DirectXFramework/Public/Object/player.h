@@ -6,6 +6,9 @@
 #include "../Interface/interface_collide.h"
 #include "../Collider/penetration_resolution.h"
 
+/// <summary>
+/// 入力受付
+/// </summary>
 struct PlayerInput
 {
 	float moveX;				//x方向の移動量
@@ -33,6 +36,7 @@ private:
 	};
 
 	eDirection direction;
+	vnCollide::stObjectRays rays;	//Ray情報
 
 	vnModel* model;				//プレイヤーモデル
 	AABB aabbCollider;			//AABBの当たり判定
@@ -65,9 +69,15 @@ public:
 	inline float GetSpeedDown() const { return speedDown; }		//移動速度低下量の取得
 	inline bool GetIsGravity() const { return isGravity; }		//重力フラグの取得
 
+	//各Rayのゲッター
+	std::array<vnCollide::stRay, RAYCOUNT>& GetHeadsRay() { return rays.heads; }	//頭上
+	std::array<vnCollide::stRay, RAYCOUNT>& GetBodiesRay() { return rays.bodies; }	//胴体
+	std::array<vnCollide::stRay, RAYCOUNT>& GetFeetRay() { return rays.feet; }		//足元
+
 	// == セッター関数 ==
 	inline void SetvMove(const XMVECTOR& vector) { vMove = vector; }	//移動ベクトルの設定	
 	inline void SetVelocity(const XMVECTOR& vel) { velocity = vel; }	//速度ベクトルの設定
+	inline void SetIsJump(bool flag) { isJump = flag; }					//ジャンプフラグの設定
 	inline void SetIsGravity(bool flag) { isGravity = flag; }			//重力フラグの設定
 
 	Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxColliderCenter, const XMFLOAT3& boxColliderExtents);	//コンストラクタ

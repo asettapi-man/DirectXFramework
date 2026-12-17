@@ -5,12 +5,15 @@
 //														Ichii	//
 //--------------------------------------------------------------//
 #pragma once	//インクルードガード
+#include <array>
 
 //微小値
 #define EPSILON (1.0e-6)
 
 //微小値を考慮したゼロ比較（マクロ）
 #define ISZERO(x) (fabsf(x) < EPSILON)
+
+constexpr std::size_t RAYCOUNT = 3;	//Rayの数
 
 namespace vnCollide
 {
@@ -24,6 +27,22 @@ namespace vnCollide
 
 		//２点から直線の情報を作成
 		void fromPoints(const XMVECTOR* p1, const XMVECTOR* p2);
+	};
+
+	struct stRay
+	{
+		stLine line;	//直線の情報
+		float length;	//長さ
+	};
+
+	/// <summary>
+	/// オブジェクトのRay情報
+	/// </summary>
+	struct stObjectRays
+	{
+		std::array<stRay, RAYCOUNT> heads;			//天井判定
+		std::array<stRay, RAYCOUNT> bodies;			//壁判定
+		std::array<stRay, RAYCOUNT> feet;			//地面判定
 	};
 
 	//形状：平面

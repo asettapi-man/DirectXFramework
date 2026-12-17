@@ -206,7 +206,7 @@ void SceneMainGame::terminate()
 //処理関数
 void SceneMainGame::execute()
 {
-	PlayerInput input = {0.0f, 0.0f, false, false, false};	//プレイヤー入力情報
+	PlayerInput input = {0.0f, 0.0f, false, false};	//プレイヤー入力情報
 
 	//スプリント入力処理
 	if (vnKeyboard::on(DIK_LSHIFT))
@@ -237,7 +237,7 @@ void SceneMainGame::execute()
 	}
 
 	//ジャンプ入力処理
-	if (vnKeyboard::trg(DIK_SPACE))
+	if (vnKeyboard::trg(DIK_SPACE) && !player->GetIsJump())
 	{
 		input.isJump = true;
 	}
@@ -246,21 +246,13 @@ void SceneMainGame::execute()
 	inventoryUI->Execute(uiIdx);
 
 	//島とプレイヤーの当たり判定
-	vnCollide::stLine line;
-	line.Pos = *player->GetModel()->getPosition();
-	line.Pos = XMVectorAdd(line.Pos, XMVectorSet(0.0f, 0.3f, 0.0f, 0.0f));
-	line.Pos = XMVectorAdd(line.Pos, player->GetvMove());
-	line.Dir = XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
-	float length = 0.5f;
-
-	XMVECTOR lineEndPos = line.Pos + line.Dir * length;
-	vnDebugDraw::Line(&line.Pos, &lineEndPos, 0xff000000);
+	std::array<vnCollide::stRay, RAYCOUNT> heads = player->GetHeadsRay();
 
 	XMVECTOR hit, nor;	//出力用
 	bool ret = false;
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
-		ret = vnCollide::isCollideModel(&hit, &nor, islands[i], &line, length);
+		ret = vnCollide::isCollideModel(&hit, &nor, islands[i], &heads[0].line, heads[0].length);
 
 		if (!ret) continue;
 
@@ -344,7 +336,7 @@ void SceneMainGame::execute()
 	XMVECTOR camPos;	//カメラの位置
 
 	//回転していない基準となるベクトル
-	XMVECTOR eye = XMVectorSet(0.0f, 0.0f, -0.01f, 0.0f);//XMVectorSet(0.0f, 0.0f, -radius, 0.0f);
+	XMVECTOR eye = XMVectorSet(0.0f, 0.0f, -radius, 0.0f);//XMVectorSet(0.0f, 0.0f, -0.01f, 0.0f);
 
 	//回転マトリクスを作成
 	XMMATRIX camRotate = XMMatrixRotationRollPitchYaw(phi, theta, 0.0f);
@@ -575,6 +567,8 @@ void SceneMainGame::execute()
 			vnFont::print(10.0f, 420.0f, L"player_isGravity : %s", player->GetIsGravity() ? L"true" : L"false");
 
 			vnFont::print(10.0f, 440.0f, L"ret : %s", ret ? L"true" : L"false");
+
+			vnFont::print(10.0f, 460.0f, L"player_isJump : %s", player->GetIsJump() ? L"true" : L"false");
 
 			for (std::size_t i = 0; i < materials.size(); i++)
 			{

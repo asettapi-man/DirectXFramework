@@ -11,9 +11,9 @@
 
 // == 定数 ==
 constexpr float MINMOVESPEEDRATE = 0.5f;	//移動速度の最低値
-constexpr float WEIGHTSLOWRATE = 0.5f;	//重量による速度低下
+constexpr float WEIGHTSLOWRATE = 0.5f;		//重量による速度低下
 constexpr float ROTATIONLERPRATE = 0.1f;	//回転補間率
-constexpr int SPRINTMULTIPLIER = 2;		//スプリント時の速度倍率
+constexpr int SPRINTMULTIPLIER = 2;			//スプリント時の速度倍率
 
 /// <summary>
 /// コンストラクタ
@@ -29,6 +29,13 @@ Player::Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxCollid
 
 	direction = eDirection::NONE;	//衝突方向
 
+	//Rayの作成
+	auto& head = rays.heads[0];
+	head.line.Pos = *model->getPosition();
+	head.line.Pos = XMVectorAdd(head.line.Pos, XMVectorSet(0.0f, 0.3f, 0.0f, 0.0f));
+	head.line.Dir = XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
+	head.length = 0.5f;
+
 	//AABBの中心座標を設定
 	playerPos = XMFLOAT3(
 		model->getPositionX(),
@@ -40,6 +47,7 @@ Player::Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxCollid
 	vMove = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
 
 	isJump = false;		//ジャンプフラグ
+	isGravity = true;	//重力フラグ
 
 	moveSpeed = 5.0f;	//移動速度
 	jumpForce = 6.0f;	//ジャンプ力
@@ -96,26 +104,32 @@ void Player::Execute(double deltaTime, float cameraYaw, const PlayerInput& input
 	}
 
 	//ジャンプ処理
-	isJump = input.isJump;
-
-	if (isJump)
+	if (input.isJump)
 	{
 		//pJumpSE->play();
 		velocity = XMVectorSet(0.0f, jumpForce, 0.0f, 0.0f);
+		isJump = true;
 	}
 
 	//落下処理
 	if (isGravity)
 	{
 		velocity += gravity * deltaTime;
+		model->addPositionY(XMVectorGetY(velocity) * deltaTime);
 	}
-	model->addPositionY(XMVectorGetY(velocity) * deltaTime);
 
 	if (XMVectorGetY(velocity) < 0.0f)
 	{
 		//落下中はジャンプ不可
 		isJump = true;
 	}
+
+	auto& head = rays.heads[0];
+	head.line.Pos = *model->getPosition();
+	head.line.Pos = XMVectorAdd(head.line.Pos, XMVectorSet(0.0f, 0.3f, 0.0f, 0.0f));
+
+	XMVECTOR lineEnd = head.line.Pos + head.line.Dir * head.length;
+	vnDebugDraw::Line(&head.line.Pos, &lineEnd, 0xff000000);
 
 	//プレイヤーの移動ベクトル（vMove）をカメラの角度（cameraYaw）に応じて回転
 	XMMATRIX mrotate = XMMatrixRotationY(cameraYaw);
