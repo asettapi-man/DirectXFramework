@@ -45,7 +45,8 @@ bool SceneMainGame::initialize()
 
 	for (int i = 0; i < ISLANDCOUNT; i++)
 	{
-		vnModel* model = new vnModel(L"data/model/", L"overpass.vnm");//new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");
+		vnModel* model = new vnModel(L"data/model/", L"overpass.vnm");
+		//vnModel* model = new vnModel(L"data/model/Island/ForestIsland/", L"ForestIsland.vnm");
 		islands.push_back(model);
 		islands[i]->setPosition(0.0f, -2.2f, 70.0f * i);
 	}
@@ -679,30 +680,29 @@ bool SceneMainGame::CheckWallCollision()
 	vnCollide::stRay hitRay;
 	bool ret = false;
 
-	for (int i = 0; i < ISLANDCOUNT; i++)
-	{
-		for (std::size_t j = 0; j < RAYCOUNT; j++)
-		{
-			ret = vnCollide::isCollideModel(&hit, &nor, islands[0], &bodies[j].line, bodies[j].length);
-			if (ret)
-			{
-				hitRay = bodies[j];
-				break;
-			}
-		}
+	//for (int i = 0; i < ISLANDCOUNT; i++)
+	//{
+	//	for (std::size_t j = 0; j < RAYCOUNT; j++)
+	//	{
 
-		if (!ret) return false;
+	//	}
+	//}
 
-		//プレイヤーを押し戻す
-		player->OnWallCollision(nor, hitRay);
-		return true;
-	}
+	ret = vnCollide::isCollideModel(&hit, &nor, islands[0], &bodies[0].line, bodies[0].length);
+
+	player->SetIsBodyHit(ret);
+
+	if (!ret) return false;
+
+	//プレイヤーを押し戻す
+	player->OnWallCollision(nor, hitRay);
+	return true;
 }
 
 //島とプレイヤーの衝突判定（足元）
 bool SceneMainGame::CheckFloorCollisiion()
 {
-	std::array<vnCollide::stRay, RAYCOUNT> heads = player->GetHeadsRay();
+	std::array<vnCollide::stRay, RAYCOUNT> feet = player->GetFeetRay();
 
 	XMVECTOR hit, nor;	//出力用
 	bool ret = false;
@@ -712,9 +712,11 @@ bool SceneMainGame::CheckFloorCollisiion()
 	//}
 	for (std::size_t j = 0; j < RAYCOUNT; j++)
 	{
-		ret = vnCollide::isCollideModel(&hit, &nor, islands[0], &heads[j].line, heads[j].length);
+		ret = vnCollide::isCollideModel(&hit, &nor, islands[0], &feet[j].line, feet[j].length);
 		if (ret) break;
 	}
+
+	player->SetIsFootHit(ret);
 
 	if (!ret) return false;
 

@@ -125,8 +125,8 @@ void SceneGroundTest::execute()
 		line.Pos = XMVectorAdd(line.Pos, XMVectorSet(0.0f, 2.0f, 0.0f, 0.0f));
 		//line.Dir = XMVector3Normalize(vMove);
 		line.Dir = XMVectorSet(0.0f, 0.0f, -1.0f, 0.0f);
-		float length = XMVectorGetX(XMVector3Length(vMove));
-		length += 0.5f;
+		//float length = XMVectorGetX(XMVector3Length(vMove));
+		float length = 1.0f;
 
 		XMVECTOR linePosEnd = line.Pos + line.Dir * length;
 		vnDebugDraw::Line(&line.Pos, &linePosEnd, debugLineColor);

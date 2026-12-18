@@ -56,9 +56,11 @@ private:
 
 	//デバッグ用
 	bool isGravity = true;	//重力フラグ
+	bool isHeadHit = false;	//天井衝突フラグ
+	bool isBodyHit = false;	//壁衝突フラグ
+	bool isFootHit = false;	//地面衝突フラグ
 
 public:
-
 	// == ゲッター関数 == 
 	inline vnModel* GetModel() const { return model; }			//モデルの取得
 	inline AABB& GetAABBCollider() { return aabbCollider; }		//AABBの当たり判定の取得
@@ -79,6 +81,9 @@ public:
 	inline void SetVelocity(const XMVECTOR& vel) { velocity = vel; }	//速度ベクトルの設定
 	inline void SetIsJump(bool flag) { isJump = flag; }					//ジャンプフラグの設定
 	inline void SetIsGravity(bool flag) { isGravity = flag; }			//重力フラグの設定
+	inline void SetIsHeadHit(bool flag) { isHeadHit = flag; }			//天井衝突フラグの設定
+	inline void SetIsBodyHit(bool flag) { isBodyHit = flag; }			//壁衝突フラグの設定
+	inline void SetIsFootHit(bool flag) { isFootHit = flag; }			//地面衝突フラグの設定
 
 	Player(const WCHAR* folder, const WCHAR* file, const XMFLOAT3& boxColliderCenter, const XMFLOAT3& boxColliderExtents);	//コンストラクタ
 	~Player();																												//デストラクタ

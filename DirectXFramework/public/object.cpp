@@ -238,7 +238,7 @@ vnObject::vnObject()
 	executeEnable = true;
 	renderEnable = true;
 
-	renderFlag = (eRenderFlag::Lighting | eRenderFlag::ZWrite);
+	renderFlag = 0;//(eRenderFlag::Lighting | eRenderFlag::ZWrite);
 
 	//lighting = true;
 	//transparent = false;
@@ -570,7 +570,6 @@ bool vnObject::getZWrite()
 
 void vnObject::setRenderFlag(eRenderFlag flag, bool value)
 {
-	if (flag == NULL) return;
 	UINT32 i = 0x00000000;
 
 	if (flag & Transparent)

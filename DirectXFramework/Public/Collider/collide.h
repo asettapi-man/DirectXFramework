@@ -51,7 +51,6 @@ namespace vnCollide
 		std::array<stRay, RAYCOUNT> heads;			//天井判定
 		std::array<stRay, RAYCOUNT> bodies;			//壁判定
 		std::array<stRay, RAYCOUNT> feet;			//地面判定
-
 	};
 
 	//形状：平面

@@ -299,6 +299,10 @@ vnModel::vnModel(const WCHAR* folder, const WCHAR* file) : vnObject()
 		indexBufferView.Format = (pModelData->VertexNum <= 0xffff) ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
 		indexBufferView.SizeInBytes = indexBufferSize;
 	}
+
+	setTransparent(false);
+	setLighting(true);
+	setZWrite(true);
 }
 
 vnModel::~vnModel()
