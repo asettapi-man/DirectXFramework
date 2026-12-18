@@ -42,25 +42,39 @@ protected:
 	//描画状態の管理
 	bool renderEnable;
 
-	//ライティングの有無
-	bool lighting;
+	////半透明の有無
+	//bool transparent;
 
-	//半透明の有無
-	bool transparent;
+	////ライティングの有無
+	//bool lighting;
 
-	//深度書き込みの有効/無効
-	bool zwrite;
+	////深度書き込みの有効/無効
+	//bool zwrite;
+
+	//描画状態のビット数
+	enum eRenderFlag : UINT32
+	{
+		Transparent = 0x00000001,	//00000001
+		Lighting    = 0x00000002,	//00000010
+		ZWrite      = 0x00000004,	//00000100
+		MaxNum		= 0x00000008,	//00001000
+	};
+
+	UINT32 renderFlag;	//描画の合計ビット数
 
 	//静的共通データ
 	static D3D12_INPUT_ELEMENT_DESC inputElementDescs[];	//頂点要素
-	static ID3D12PipelineState		*pPipelineState;		//パイプラインステート
-	static ID3D12PipelineState		*pPipelineState_NL;		//パイプラインステート（ライティング無し）
-	static ID3D12PipelineState		*pPipelineState_T;		//パイプラインステート（半透明有り）
-	static ID3D12PipelineState      *pPipelineState_T_NL;	//パイプラインステート（半透明有り・ライティング無し）
-	static ID3D12PipelineState		*pPipelineState_ZOff;		//パーティクル用パイプラインステート
-	static ID3D12PipelineState		*pPipelineState_ZOff_NL;	//パーティクル用パイプラインステート（ライティング無し）
-	static ID3D12PipelineState		*pPipelineState_ZOff_T;		//パーティクル用パイプラインステート（半透明有り）
-	static ID3D12PipelineState		*pPipelineState_ZOff_T_NL;	//パーティクル用パイプラインステート（半透明有り・ライティング無し）
+	static ID3D12PipelineState* pPipelineState[eRenderFlag::MaxNum];	//パイプラインステート
+
+	//static ID3D12PipelineState		*pPipelineState;		//パイプラインステート
+	//static ID3D12PipelineState		*pPipelineState_NL;		//パイプラインステート（ライティング無し）
+	//static ID3D12PipelineState		*pPipelineState_T;		//パイプラインステート（半透明有り）
+	//static ID3D12PipelineState      *pPipelineState_T_NL;	//パイプラインステート（半透明有り・ライティング無し）
+	//static ID3D12PipelineState		*pPipelineState_ZOff;		//パーティクル用パイプラインステート
+	//static ID3D12PipelineState		*pPipelineState_ZOff_NL;	//パーティクル用パイプラインステート（ライティング無し）
+	//static ID3D12PipelineState		*pPipelineState_ZOff_T;		//パーティクル用パイプラインステート（半透明有り）
+	//static ID3D12PipelineState		*pPipelineState_ZOff_T_NL;	//パーティクル用パイプラインステート（半透明有り・ライティング無し）
+	
 	//コンスタントバッファ構造体
 	struct stConstantBuffer
 	{
@@ -192,6 +206,12 @@ public:
 
 	//深度書き込みの有効/無効の取得
 	bool getZWrite();
+
+	//描画ビットを設定
+	void setRenderFlag(eRenderFlag flag, bool value);
+
+	//描画ビットの取得
+	bool getRenderFlag(eRenderFlag flag);
 
 	//親オブジェクトの設定
 	void setParent(vnObject* pObj);

@@ -17,14 +17,16 @@ D3D12_INPUT_ELEMENT_DESC vnObject::inputElementDescs[]
 	{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 };
 //パイプラインステート
-ID3D12PipelineState* vnObject::pPipelineState			= NULL;
-ID3D12PipelineState* vnObject::pPipelineState_NL		= NULL;
-ID3D12PipelineState* vnObject::pPipelineState_T			= NULL;
-ID3D12PipelineState* vnObject::pPipelineState_T_NL		= NULL;
-ID3D12PipelineState* vnObject::pPipelineState_ZOff		= NULL;		
-ID3D12PipelineState* vnObject::pPipelineState_ZOff_NL	= NULL;	
-ID3D12PipelineState* vnObject::pPipelineState_ZOff_T	= NULL;	
-ID3D12PipelineState* vnObject::pPipelineState_ZOff_T_NL = NULL;
+ID3D12PipelineState* vnObject::pPipelineState[vnObject::eRenderFlag::MaxNum];
+
+//ID3D12PipelineState* vnObject::pPipelineState			= NULL;
+//ID3D12PipelineState* vnObject::pPipelineState_NL		= NULL;
+//ID3D12PipelineState* vnObject::pPipelineState_T			= NULL;
+//ID3D12PipelineState* vnObject::pPipelineState_T_NL		= NULL;
+//ID3D12PipelineState* vnObject::pPipelineState_ZOff		= NULL;		
+//ID3D12PipelineState* vnObject::pPipelineState_ZOff_NL	= NULL;	
+//ID3D12PipelineState* vnObject::pPipelineState_ZOff_T	= NULL;	
+//ID3D12PipelineState* vnObject::pPipelineState_ZOff_T_NL = NULL;
 
 //静的共通データ初期化
 bool vnObject::initializeCommon()
@@ -89,76 +91,115 @@ bool vnObject::initializeCommon()
 	psoDesc.SampleDesc.Count = 1;
 	psoDesc.SampleDesc.Quality = 0;
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState));
-	pPipelineState->SetName(L"vnObject::pPipelineState");
+	for (int i = 0; i < eRenderFlag::MaxNum; i++)
+	{
+		if (i & eRenderFlag::Transparent)
+		{
+			psoDesc.BlendState.RenderTarget[0].BlendEnable = true;
+		}
+		else
+		{
+			psoDesc.BlendState.RenderTarget[0].BlendEnable = false;
+		}
 
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+		if (i & eRenderFlag::Lighting)
+		{
+			psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
+			psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
+			psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
+			psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
+		}
+		else
+		{
+			psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+			psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+			psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+			psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+		}
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_NL));
-	pPipelineState_NL->SetName(L"vnObject::pPipelineState_NL");
+		if (i & eRenderFlag::ZWrite)
+		{
+			psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+		}
+		else
+		{
+			psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+		}
 
-	//半透明有り & ライティング有り
-	psoDesc.BlendState.RenderTarget[0].BlendEnable = true;
+		hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState[i]));
+		pPipelineState[i]->SetName(L"vnObject::pPipelineState");
+	}
 
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState));
+	//pPipelineState->SetName(L"vnObject::pPipelineState");
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_T));
-	pPipelineState_NL->SetName(L"vnObject::pPipelineState_T");
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
 
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_NL));
+	//pPipelineState_NL->SetName(L"vnObject::pPipelineState_NL");
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_T_NL));
-	pPipelineState_NL->SetName(L"vnObject::pPipelineState_T_NL");
+	////半透明有り & ライティング有り
+	//psoDesc.BlendState.RenderTarget[0].BlendEnable = true;
 
-	//パーティクル用
-	psoDesc.BlendState.RenderTarget[0].BlendEnable = false;
-	psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
 
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_T));
+	//pPipelineState_NL->SetName(L"vnObject::pPipelineState_T");
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff));
-	pPipelineState_ZOff->SetName(L"vnObject::pPipelineState_ZOff");
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
 
-	//ライティング無し
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_T_NL));
+	//pPipelineState_NL->SetName(L"vnObject::pPipelineState_T_NL");
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_NL));
-	pPipelineState_ZOff_NL->SetName(L"vnObject::pPipelineState_ZOff_NL");
+	////パーティクル用
+	//psoDesc.BlendState.RenderTarget[0].BlendEnable = false;
+	//psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 
-	//半透明有り
-	psoDesc.BlendState.RenderTarget[0].BlendEnable = true;
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
 
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
-	
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_T));
-	pPipelineState_ZOff_T->SetName(L"vnObject::pPipelineState_ZOff_T");
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff));
+	//pPipelineState_ZOff->SetName(L"vnObject::pPipelineState_ZOff");
 
-	//半透明有り・ライティング無し
-	psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
-	psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
-	psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
-	psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+	////ライティング無し
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
 
-	hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_T_NL));
-	pPipelineState_ZOff_T_NL->SetName(L"vnObject::pPipelineState_ZOff_T_NL");
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_NL));
+	//pPipelineState_ZOff_NL->SetName(L"vnObject::pPipelineState_ZOff_NL");
+
+	////半透明有り
+	//psoDesc.BlendState.RenderTarget[0].BlendEnable = true;
+
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D)->getLength();
+	//
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_T));
+	//pPipelineState_ZOff_T->SetName(L"vnObject::pPipelineState_ZOff_T");
+
+	////半透明有り・ライティング無し
+	//psoDesc.VS.pShaderBytecode = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getCode();
+	//psoDesc.VS.BytecodeLength = vnShader::getVShader(vnShader::eVertexShader::VS_3D_NoLight)->getLength();
+	//psoDesc.PS.pShaderBytecode = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getCode();
+	//psoDesc.PS.BytecodeLength = vnShader::getPShader(vnShader::ePixelShader::PS_3D_NoLight)->getLength();
+
+	//hr = vnDirect3D::getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pPipelineState_ZOff_T_NL));
+	//pPipelineState_ZOff_T_NL->SetName(L"vnObject::pPipelineState_ZOff_T_NL");
 
 	return true;
 }
@@ -166,15 +207,20 @@ bool vnObject::initializeCommon()
 //静的共通データ削除
 void vnObject::terminateCommon()
 {
-	SAFE_RELEASE(pPipelineState);
-	SAFE_RELEASE(pPipelineState_NL);
-	SAFE_RELEASE(pPipelineState_T);
-	SAFE_RELEASE(pPipelineState_T_NL);
+	for (int i = 0; i < eRenderFlag::MaxNum; i++)
+	{
+		SAFE_RELEASE(pPipelineState[i]);
+	}
 
-	SAFE_RELEASE(pPipelineState_ZOff);
-	SAFE_RELEASE(pPipelineState_ZOff_NL);
-	SAFE_RELEASE(pPipelineState_ZOff_T);
-	SAFE_RELEASE(pPipelineState_ZOff_T_NL);
+	//SAFE_RELEASE(pPipelineState);
+	//SAFE_RELEASE(pPipelineState_NL);
+	//SAFE_RELEASE(pPipelineState_T);
+	//SAFE_RELEASE(pPipelineState_T_NL);
+
+	//SAFE_RELEASE(pPipelineState_ZOff);
+	//SAFE_RELEASE(pPipelineState_ZOff_NL);
+	//SAFE_RELEASE(pPipelineState_ZOff_T);
+	//SAFE_RELEASE(pPipelineState_ZOff_T_NL);
 }
 
 
@@ -192,9 +238,11 @@ vnObject::vnObject()
 	executeEnable = true;
 	renderEnable = true;
 
-	lighting = true;
-	transparent = false;
-	zwrite = true;
+	renderFlag = (eRenderFlag::Lighting | eRenderFlag::ZWrite);
+
+	//lighting = true;
+	//transparent = false;
+	//zwrite = true;
 
 	pParent = NULL;
 }
@@ -491,33 +539,67 @@ bool vnObject::isRenderEnable()
 //ライティングの有効/無効
 void vnObject::setLighting(bool flag)
 {
-	lighting = flag;
+	setRenderFlag(eRenderFlag::Lighting, flag);
 }
 
 //ライティング設定の取得
 bool vnObject::getLighting()
 {
-	return lighting;
+	return getRenderFlag(eRenderFlag::Lighting);
 }
 
 void vnObject::setTransparent(bool flag)
 {
-	transparent = flag;
+	setRenderFlag(eRenderFlag::Transparent, flag);
 }
 
 bool vnObject::getTransparent()
 {
-	return transparent;
+	return getRenderFlag(eRenderFlag::Transparent);
 }
 
 void vnObject::setZWrite(bool flag)
 {
-	zwrite = flag;
+	setRenderFlag(eRenderFlag::ZWrite, flag);
 }
 
 bool vnObject::getZWrite()
 {
-	return zwrite;
+	return getRenderFlag(eRenderFlag::ZWrite);
+}
+
+void vnObject::setRenderFlag(eRenderFlag flag, bool value)
+{
+	if (flag == NULL) return;
+	UINT32 i = 0x00000000;
+
+	if (flag & Transparent)
+	{
+		i = Transparent;
+	}
+	else if (flag & Lighting)
+	{
+		i = Lighting;
+	}
+	else if (flag & ZWrite)
+	{
+		i = ZWrite;
+	}
+
+	if (value)
+	{
+		renderFlag += i;
+	}
+	else
+	{
+		if (renderFlag < i) return;
+		renderFlag -= i;
+	}
+}
+
+bool vnObject::getRenderFlag(eRenderFlag flag)
+{
+	return flag;
 }
 
 //親オブジェクトの設定

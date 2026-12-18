@@ -45,7 +45,7 @@ bool SceneFieldTest::initialize()
 	XMVECTOR colorMax = XMVectorSet(1.0f, 1.0f, 1.0f, 1.0f);
 
 	vnEmitter::stDesc desc = {
-		L"data/image/particle/6b7e0d35b6d5613d.png",
+		L"data/image/particle/zenou.png",
 		100.0f,
 		50.0f,
 		80.0f,

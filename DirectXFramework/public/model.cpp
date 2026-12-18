@@ -361,64 +361,7 @@ void vnModel::render()
 		XMStoreFloat4(&pMaterials[mid].pConstBuffer->Specular, pMaterials[mid].Specular);
 		XMStoreFloat4(&pMaterials[mid].pConstBuffer->TilingOffset, *getTilingOffset(mid));
 
-		if (zwrite)
-		{
-			if (lighting)
-			{
-				if (transparent)
-				{
-					//深度無し・半透明有り・ライティング有り
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_T);
-				}
-				else
-				{
-					//深度無し・半透明無し・ライティング有り
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState);
-				}
-			}
-			else
-			{
-				if (transparent)
-				{
-					//深度無し・半透明有り・ライティング無し
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_T_NL);
-				}
-				else
-				{
-					//深度無し・半透明無し・ライティング無し
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_NL);
-				}
-			}
-		}
-		else
-		{
-			if (lighting)
-			{
-				if (transparent)
-				{
-					//深度有り・半透明有り・ライティング有り
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_ZOff_T);
-				}
-				else
-				{
-					//深度有り・半透明無し・ライティング有り
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_ZOff);
-				}
-			}
-			else
-			{
-				if (transparent)
-				{
-					//深度有り・半透明有り・ライティング無し
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_ZOff_T_NL);
-				}
-				else
-				{
-					//深度有り・半透明無し・ライティング無し
-					vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_ZOff_NL);
-				}
-			}
-		}
+		vnDirect3D::getCommandList()->SetPipelineState(pPipelineState[vnObject::renderFlag]);
 
 		vnDirect3D::getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		vnDirect3D::getCommandList()->SetDescriptorHeaps(1, &pMaterials[mid].basicDescHeap);

@@ -274,7 +274,7 @@ void vnBillboard::render()
 	XMStoreFloat4(&pConstBuffer->LightAmb, *vnLight::getAmbient());
 	XMStoreFloat4(&pConstBuffer->TilingOffset, TillingOffset);
 
-	vnDirect3D::getCommandList()->SetPipelineState(pPipelineState_T_NL);
+	vnDirect3D::getCommandList()->SetPipelineState(pPipelineState[vnObject::renderFlag]);
 	vnDirect3D::getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 	vnDirect3D::getCommandList()->SetDescriptorHeaps(1, &basicDescHeap);
 	vnDirect3D::getCommandList()->SetGraphicsRootDescriptorTable(0, basicDescHeap->GetGPUDescriptorHandleForHeapStart());
